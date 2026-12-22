@@ -76,8 +76,9 @@ peak memory is `/usr/bin/time -l` maximum resident set size.
   returned the recorded row counts and column types. A second MaleCNS export gave byte-identical
   files.
 - The stores used were the cached ones: MaleCNS built by flyconn 0.3.0 at level `weights` (so
-  `nt_p_*` is empty: 0 of 166,700 neurons), BANC built by flyconn 0.1.0. Rebuild both with
-  flyconn 0.4.0 before a real upload.
+  `nt_p_*` is empty: 0 of 166,700 neurons), BANC built by flyconn 0.1.0.
+- 2026-12-22: both stores rebuilt with flyconn 0.5.1 (level `weights`); the exports have the same
+  row counts and the `upload` dry run passes for both. See `PROGRESS.md`.
 
 ## Docs
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import flyconn
 import pandas as pd
 import pyarrow.parquet as pq
 import pytest
@@ -113,6 +114,6 @@ def test_provenance_records_the_run(store: Store, tmp_path: Path):
     assert record["store"] == store.provenance
     export = record["export"]
     assert export["registry_ref"] == "malecns@1.0"
-    assert export["environment"]["flyconn_version"].startswith("0.4")
+    assert export["environment"]["flyconn_version"] == flyconn.__version__
     assert export["seconds_total"] >= 0
     assert [t["sha256"] for t in export["tables"]] == [t.sha256 for t in result.tables]

@@ -2,6 +2,19 @@
 
 Read `PLAN.md` for scope. Newest entry first.
 
+## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)
+
+- Pin moved to `flyconn>=0.5.1,<0.6` (0.5.1: BANC v888 metadata re-pin).
+- Stores rebuilt at level `weights` into a bench-only cache, `FLYCONN_CACHE=.cache/flyconn`
+  (gitignored), so other sessions' stores are not overwritten; `raw/malecns/1.0` and
+  `raw/banc/888` there are symlinks to the existing downloads (all files matched their SHA-256,
+  nothing re-downloaded). MaleCNS: 34 s, 4.4 GB peak; BANC: 7 s, 2.8 GB peak.
+- Exports re-made; row counts identical to 2026-10-24. `flyconn-bench upload` dry run now says
+  **ready** for both (nothing uploaded). `nt_p_*` still empty (level `weights`); including
+  nt_probs is still open.
+- PR #1 not merged yet: the merge needs the owner's go-ahead in this session. GitHub Actions still
+  never runs in this repo; the gate is `scripts/check.sh` plus `act` locally.
+
 ## 2026-10-25: upload gate, dry run only (branch `m1-upload-gate`, PR into `main`)
 
 - GitHub remote is live (https://github.com/moiz-lakkadkutta/flyconn-bench, public, created by
