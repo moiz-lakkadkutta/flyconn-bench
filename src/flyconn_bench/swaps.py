@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+import duckdb
 import numpy as np
 import pandas as pd
 
@@ -21,6 +22,7 @@ MIN_MARGIN = 0.05
 MIN_SUPPORT = 0.99
 N_FEATHERS = 8
 BOOTSTRAPS = 1000
+CLEAR_GAIN = 0.03
 
 
 def cosine(a: np.ndarray, b: np.ndarray) -> float:
@@ -127,12 +129,54 @@ def is_suspect(r: dict[str, Any]) -> bool:
     )
 
 
-def build_next(finder: SwapFinder, seed: int = 20261223) -> tuple[dict[str, Any], pd.DataFrame]:
+def second_check(edges: Path, neurons: Path, pair: dict[str, Any]) -> dict[str, float]:
+    """The pair judged another way: every connection (no 5-synapse floor), square-root counts,
+    partners split into same and opposite side, names in question not hidden.
+
+    Returns the mean cosine as published and swapped, for outputs and inputs.
+    """
+    keys = ("x_left", "x_right", "y_left", "y_right")
+    ids = [int(pair[k]) for k in keys]
+    r: dict[str, float] = {}
+    with duckdb.connect() as con:
+        for way, own, other in (("outputs", "pre", "post"), ("inputs", "post", "pre")):
+            rows = con.execute(
+                f"""select e.{own} as cell, n.cell_type,
+                       case when n.side = m.side then 'same'
+                            when n.side in ('left', 'right') then 'opposite'
+                            else 'middle' end as rel,
+                       sqrt(sum(e.weight)) as v
+                    from read_parquet(?) e
+                    join read_parquet(?) n on n.neuron_id = e.{other}
+                    join read_parquet(?) m on m.neuron_id = e.{own}
+                    where e.{own} in ({",".join(map(str, ids))}) and n.cell_type is not null
+                    group by 1, 2, 3""",
+                [str(edges), str(neurons), str(neurons)],
+            ).df()
+            wide = rows.pivot_table(index="cell", columns=["cell_type", "rel"], values="v")
+            xl, xr, yl, yr = wide.reindex(ids).fillna(0.0).to_numpy(dtype=float)
+            r[f"check2_{way}_as_published"] = (cosine(xl, xr) + cosine(yl, yr)) / 2
+            r[f"check2_{way}_swapped"] = (cosine(xl, yr) + cosine(yl, xr)) / 2
+    return r
+
+
+def strength(r: dict[str, Any]) -> str:
+    """ "clearer" if the second check gains at least CLEAR_GAIN in outputs or inputs."""
+    gains = [
+        r[f"check2_{w}_swapped"] - r[f"check2_{w}_as_published"] for w in ("outputs", "inputs")
+    ]
+    return "clearer" if max(gains) >= CLEAR_GAIN else "close call"
+
+
+def build_next(
+    finder: SwapFinder, edges: Path, neurons: Path, seed: int = 20261223
+) -> tuple[dict[str, Any], pd.DataFrame]:
     """Data for next.html, and the table of every suspected swap.
 
     ``clean``: names clearly right and halves alike; the page mixes these up itself for practice.
     ``odd``: names right although the halves look unlike, so a player can be wrong.
-    ``suspects``: flagged by ``is_suspect`` and visible, so swapping makes both shapes more even.
+    ``suspects``: flagged by ``is_suspect``, "clearer" in the second check, and visible, so
+    swapping makes both shapes more even.
     """
     rng = np.random.default_rng(seed)
     judged = [finder.judge(x, y) for x, y in finder.neighbours()]
@@ -143,8 +187,10 @@ def build_next(finder: SwapFinder, seed: int = 20261223) -> tuple[dict[str, Any]
         now = [lopsided(f["xl"], f["xr"]), lopsided(f["yl"], f["yr"])]
         then = [lopsided(f["xl"], f["yr"]), lopsided(f["yl"], f["xr"])]
         if is_suspect(r):
+            r.update(second_check(edges, neurons, r))
+            r["strength"] = strength(r)
             r["visible"] = float(np.mean(now) - np.mean(then)) > MIN_MARGIN
-            if r["visible"]:
+            if r["visible"] and r["strength"] == "clearer":
                 ids = {k: r[k] for k in ("x_left", "x_right", "y_left", "y_right")}
                 fits = {k: round(r[k], 3) for k in ("as_published", "swapped")}
                 suspects.append({**f, **ids, **fits})
@@ -163,6 +209,7 @@ def build_next(finder: SwapFinder, seed: int = 20261223) -> tuple[dict[str, Any]
         "dataset": "malecns@1.0",
         "pairs": len(judged),
         "flagged": len(table),
+        "close": table["strength"].tolist().count("close call"),
         "detectable": round(float(np.mean(margins < -MIN_MARGIN)), 3),
         "clean": clean,
         "odd": odd,

@@ -53,7 +53,8 @@ def swaps(
     if not matches.exists():
         raise typer.BadParameter(f"{matches} is missing; run the game command first")
     finder = SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
-    data, table = build_next(finder)
+    store = Store.open(ref).root
+    data, table = build_next(finder, store / "edges.parquet", store / "neurons.parquet")
     out = write_next(data, table, folder)
     typer.echo(f"{len(table)} suspected swaps in {data['pairs']} pairs; wrote {out}")
 

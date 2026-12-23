@@ -28,6 +28,26 @@ and in 99% of resamples of the partner types. **Seven are flagged**, in
 SMP555/SMP556, SMP002/SMP004, SMP236/SMP242, SMP538/SMP599, SMP579/SMP583. In 98% of the pairs an
 exchange would be big enough to pass the first of these tests.
 
+**Second check, done another way** (first run by the hub session with separate code, now part of the command): all
+connections, square-root counts, partners split by same or opposite side. Mean similarity as published to swapped:
+
+| Pair | Outputs | Inputs | Strength |
+|---|---|---|---|
+| CB1287/MBON34 | 0.630 to 0.725 | 0.729 to 0.738 | clearer |
+| GNG450/GNG451 | 0.769 to 0.803 | 0.811 to 0.850 | clearer |
+| SMP555/SMP556 | 0.793 to 0.844 | 0.784 to 0.841 | clearer |
+| SMP002/SMP004 | 0.863 to 0.880 | 0.773 to 0.840 | clearer |
+| SMP236/SMP242 | 0.624 to 0.630 | 0.816 to 0.826 | close call |
+| SMP538/SMP599 | 0.748 to 0.762 | 0.794 to 0.809 | close call |
+| SMP579/SMP583 | 0.755 to 0.801 | 0.787 to 0.809 | clearer |
+
+All seven lean the same way, but two only barely. "Clearer" means a gain of at least 0.03 in outputs or inputs, a line
+drawn after seeing these numbers. Both checks use the same wiring, so they are not independent evidence.
+
+**The two types may not be distinct.** For six of the seven pairs (all but CB1287/MBON34), the map's own column of
+matches to the female fly map gives both types the same label. So that match does not separate them, and the
+difference between the two types may itself be uncertain. Then "swapped" would be the wrong question.
+
 **What it cannot say.** Wiring only: no cell shapes were looked at. It cannot tell which side is wrong, or rule
 out that the two sides of this fly truly differ. The names may rest on something wiring does not show.
 v1.0 is the newest version on the project site today; whether the authors already know is unchecked.
@@ -38,22 +58,24 @@ back when a new map version, or another map, is released, by running one command
 list; the player did not.** A player adds a second look, on eight partners instead of all. One player's call is
 not evidence. Many blind calls might be, but collecting them is not built and would need consent.
 
-**Limit.** Six flagged pairs are visible by eye: two games of three. After that only practice is new.
+**Limit.** The two close calls are left out of the game and one more pair is not visible by eye. That leaves four
+pairs: two games of two. After that only practice is new.
 
 ## Assumptions without evidence
 
 - That anyone uses these 14 types soon, or would check a list like this. No researcher was asked.
 - That map curators want such reports, and in this form.
-- That finding a real mistake feels better than winning points. No real person has played it.
+- That finding a possible mistake feels better than winning points. No real person has played it.
 
 ## The prototype
 
-`games/name-that-neuron/next.html`: three practice trays that we mixed up, then six real cases (three flagged,
-three odd but right), then a case file to save. The current game is untouched.
+`games/name-that-neuron/next.html`: three practice trays that we mixed up, then five real cases (two flagged,
+three odd but best as published), then a case file to save. No true answer is known for a real case, so the game only
+says whether you and the check agree. The current game is untouched.
 
 **Played by its author (an AI, from screenshots).** At 390x844 and 1280x800 I judged 12 real cases before seeing any
 answer: 9 agreed with the full check. A script had already picked out the two odd pairs, two flagged cases came up
-twice, and this was before pairs could be flipped back and forth. So it shows the decision is neither obvious nor
+twice, two weak pairs were still in, and this was before pairs could be flipped back and forth. So it shows the decision is neither obvious nor
 random, not that people can do it. The two-minute length is an estimate.
 
 **Would I play a second time? Once, yes; a third time, no.** Finding the odd pairs is easy. Deciding whether to keep

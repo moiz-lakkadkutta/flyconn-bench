@@ -22,7 +22,7 @@ from flyconn_bench.rounds import (
     simple,
     write_game,
 )
-from flyconn_bench.swaps import is_suspect, swap_margin
+from flyconn_bench.swaps import is_suspect, strength, swap_margin
 
 N_TYPES = 30
 
@@ -157,3 +157,14 @@ def test_suspects_need_both_directions() -> None:
     assert is_suspect(r)
     assert not is_suspect({**r, "margin_inputs": -0.01})
     assert not is_suspect({**r, "support": 0.9})
+
+
+def test_strength_needs_a_gain_in_one_direction() -> None:
+    r = {
+        "check2_outputs_as_published": 0.62,
+        "check2_outputs_swapped": 0.63,
+        "check2_inputs_as_published": 0.82,
+        "check2_inputs_swapped": 0.83,
+    }
+    assert strength(r) == "close call"
+    assert strength({**r, "check2_outputs_swapped": 0.70}) == "clearer"
