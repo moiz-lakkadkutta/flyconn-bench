@@ -1,0 +1,63 @@
+# Name That Neuron: what next?
+
+2026-12-23. The owner played it and said it was boring, and asked for "more usefull or fun or both".
+
+## Why it is boring
+
+1. **One action, always.** Every round is "compare shapes, pick one". Rules were added; the action never changed.
+2. **The player redoes solved work.** The computer matches 96.4% of cells. A right answer is worth nothing to anyone.
+3. **Nothing is at stake and nothing is discovered.** The answer was known before the player arrived.
+
+## Three directions
+
+| | 1. Mixed-up twins (built) | 2. The accused | 3. Cases computers disagree on |
+|---|---|---|---|
+| Core action | **Scan and repair.** Find the two lopsided pairs, flip them, decide which way fits | **Rule out.** Choose which evidence to open; each piece clears suspects; accuse one | Same as now: pick the best match |
+| After round 5 | Practice ends and nobody planted the mistakes: they are in a published map. Odd-but-right pairs can fool you | The order you open evidence is a strategy, and it differs per case | Little. The same action on harder cells |
+| Who gets something | A modeller or fly lab about to use, say, SMP555 or MBON34 by name: a short list of names to check first, with cell numbers and evidence | Nobody yet. It would rest on a course teacher assigning it, and we have no evidence of one | A map curator: a ranked list of doubtful labels |
+| Data | **Yes.** See below | **Partly.** Inputs, outputs, size, transmitter and lineage exist, but close look-alikes usually share transmitter and lineage, so those clues rarely clear anyone. No shapes or positions here | **Partly.** 3,993 well-wired cells fit another type better, but we have one method, not several that disagree |
+| Verdict | **Fun and useful** | **Fun only** | **Useful only.** The list does not need a game |
+
+## What the data says about direction 1
+
+Take two look-alike types X and Y with one cell per side. If their names were exchanged on one side,
+X-right looks like Y-left and Y-right looks like X-left. `flyconn-bench swaps` checks this for 3,628 pairs.
+A pair is flagged only if swapped fits better overall (by more than 0.05), in outputs and inputs separately,
+and in 99% of resamples of the partner types. **Seven are flagged**, in
+[`suspected-swaps.csv`](../games/name-that-neuron/data/suspected-swaps.csv): CB1287/MBON34, GNG450/GNG451,
+SMP555/SMP556, SMP002/SMP004, SMP236/SMP242, SMP538/SMP599, SMP579/SMP583. In 98% of the pairs an
+exchange would be big enough to pass the first of these tests.
+
+**What it cannot say.** Wiring only: no cell shapes were looked at. It cannot tell which side is wrong, or rule
+out that the two sides of this fly truly differ. The names may rest on something wiring does not show.
+v1.0 is the newest version on the project site today; whether the authors already know is unchecked.
+
+**Useful to whom, honestly.** The person: someone who selects these cells by name and side for a simulation
+or an experiment. The moment: before they run it. They leave with the cell numbers to look up. They come
+back when a new map version, or another map, is released, by running one command. **The computer found the
+list; the player did not.** A player adds a second look, on eight partners instead of all. One player's call is
+not evidence. Many blind calls might be, but collecting them is not built and would need consent.
+
+**Limit.** Six flagged pairs are visible by eye: two games of three. After that only practice is new.
+
+## Assumptions without evidence
+
+- That anyone uses these 14 types soon, or would check a list like this. No researcher was asked.
+- That map curators want such reports, and in this form.
+- That finding a real mistake feels better than winning points. No real person has played it.
+
+## The prototype
+
+`games/name-that-neuron/next.html`: three practice trays that we mixed up, then six real cases (three flagged,
+three odd but right), then a case file to save. The current game is untouched.
+
+**Played by its author (an AI, from screenshots).** At 390x844 and 1280x800 I judged 12 real cases before seeing any
+answer: 9 agreed with the full check. A script had already picked out the two odd pairs, two flagged cases came up
+twice, and this was before pairs could be flipped back and forth. So it shows the decision is neither obvious nor
+random, not that people can do it. The two-minute length is an estimate.
+
+**Would I play a second time? Once, yes; a third time, no.** Finding the odd pairs is easy. Deciding whether to keep
+the swap is the good part, and "nobody planted this one" gives it weight. But the second game uses up the real cases.
+
+**If it goes on:** first look at the 14 cells' shapes in the public viewer. If the swaps hold, report them to the
+map's authors (the owner decides). That is worth more than more levels.

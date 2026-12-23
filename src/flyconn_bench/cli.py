@@ -13,6 +13,7 @@ from flyconn_bench.export import export_store
 from flyconn_bench.matching import SideMatcher, load_matrix, match_all
 from flyconn_bench.rounds import build_rounds, write_game
 from flyconn_bench.slices import parse_slice
+from flyconn_bench.swaps import SwapFinder, build_next, write_next
 from flyconn_bench.upload import plan_upload
 from flyconn_bench.verify import verify_export
 
@@ -36,6 +37,25 @@ def game(
         match_all(ref, workers).to_parquet(matches)
     data = build_rounds(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
     typer.echo(f"wrote {write_game(data, folder)} with {len(data['rounds'])} rounds")
+
+
+@app.command()
+def swaps(
+    folder: Annotated[Path, typer.Argument(help="Game folder holding template-next.html")] = Path(
+        "games/name-that-neuron"
+    ),
+    ref: Annotated[str, typer.Option(help="Dataset reference")] = "malecns@1.0",
+    matches: Annotated[Path, typer.Option(help="Matches saved by the game command")] = Path(
+        "exports/matches-malecns-1.0.parquet"
+    ),
+) -> None:
+    """List cell types whose left/right names look swapped, and build next.html from them."""
+    if not matches.exists():
+        raise typer.BadParameter(f"{matches} is missing; run the game command first")
+    finder = SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
+    data, table = build_next(finder)
+    out = write_next(data, table, folder)
+    typer.echo(f"{len(table)} suspected swaps in {data['pairs']} pairs; wrote {out}")
 
 
 @app.command()

@@ -22,6 +22,7 @@ from flyconn_bench.rounds import (
     simple,
     write_game,
 )
+from flyconn_bench.swaps import is_suspect, swap_margin
 
 N_TYPES = 30
 
@@ -141,3 +142,18 @@ def test_simple_rounds_are_clear_and_literal_pairs() -> None:
     assert simple(r, {"twin", "a"}) is None
     r["clues"] = [{"x": 0.2, "s": [0.1, 0.09, 0.08, 0.2]}] * 8
     assert simple(r, pairs) is None  # too close to call by eye
+
+
+def test_swap_margin_finds_exchanged_names() -> None:
+    rng = np.random.default_rng(1)
+    a, b = rng.random(50), rng.random(50)
+    near = [a, a + 0.05 * rng.random(50), b, b + 0.05 * rng.random(50)]
+    assert swap_margin(*near) < 0
+    assert swap_margin(near[0], near[3], near[2], near[1]) == pytest.approx(-swap_margin(*near))
+
+
+def test_suspects_need_both_directions() -> None:
+    r = {"margin": 0.1, "margin_outputs": 0.1, "margin_inputs": 0.02, "support": 1.0}
+    assert is_suspect(r)
+    assert not is_suspect({**r, "margin_inputs": -0.01})
+    assert not is_suspect({**r, "support": 0.9})
