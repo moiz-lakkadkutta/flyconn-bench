@@ -19,6 +19,7 @@ from flyconn_bench.rounds import (
     fit,
     good_opener,
     practice,
+    simple,
     write_game,
 )
 
@@ -40,6 +41,7 @@ def matcher() -> SideMatcher:
     neurons = pd.DataFrame(
         {"neuron_id": ids, "cell_type": types, "side": side, "nt_pred": "acetylcholine"}
     )
+    neurons["super_class"] = "central_brain_intrinsic"
     # Swap the names of two types on the right only: a labelling error to be found.
     right = neurons["side"] == "right"
     swap = {"T00": "T01", "T01": "T00"}
@@ -121,3 +123,21 @@ def test_practice_needs_a_plain_match() -> None:
     assert p["size"]["s"] == [2, 3, 4]
     r["clues"] = [{"x": 0.2, "s": [0.0, 0.1, 0.05, 0.08]}] * 8
     assert practice(r) is None
+
+
+def test_simple_rounds_are_clear_and_literal_pairs() -> None:
+    r = {
+        "neuron_id": 7,
+        "label": 0,
+        "computer": 0,
+        "lineup": ["twin", "a", "b", "many"],
+        "clues": [{"x": 0.2, "s": [0.19, 0.06, 0.08, 0.2]}] * 8,
+        "size": {"x": 100, "s": [1, 2, 3, 4]},
+    }
+    pairs = {"twin", "a", "b"}
+    e = simple(r, pairs)
+    assert e is not None
+    assert (e["lineup"], e["label"], e["computer"]) == (["twin", "b", "a"], 0, 0)
+    assert simple(r, {"twin", "a"}) is None
+    r["clues"] = [{"x": 0.2, "s": [0.1, 0.09, 0.08, 0.2]}] * 8
+    assert simple(r, pairs) is None  # too close to call by eye

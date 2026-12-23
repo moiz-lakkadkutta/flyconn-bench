@@ -76,4 +76,13 @@ one unlosable practice round in everyday words, then leads to the game above, wh
   real cells" are literal. It is the first computer hit that is plain to see (`pick_practice`).
 - In the story all feathers share one scale, so longer always means more within a colour. In the full
   game each feather has its own scale.
-- Not built yet: the steps between practice and the full game (one new rule per round).
+
+**After the comprehension test** (three simulated readers, all could say what, why and what next; this
+finds confusion, it does not show that people enjoy it): one colour in the simple version, three pictures
+instead of four, "contact points" instead of "stronger connection", and "some have several" about twins.
+
+**Bridge rounds.** Five easy rounds after practice, one new rule each: hidden feathers, then points (100,
+minus 10 per "?"), then the computer. Rounds 4 and 5 add nothing. 15 cells (`pick_simple`), none of them in
+the full game: brain cells only, all choices are one-per-side pairs, and with one scale for all feathers
+the twin is clearly closest. The computer is wrong in 6 of the 15 by choice; the page says so. Four
+feathers start open, the two biggest each way. The full game stays behind "I know this field".
