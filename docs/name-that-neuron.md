@@ -86,3 +86,10 @@ minus 10 per "?"), then the computer. Rounds 4 and 5 add nothing. 15 cells (`pic
 the full game: brain cells only, all choices are one-per-side pairs, and with one scale for all feathers
 the twin is clearly closest. The computer is wrong in 6 of the 15 by choice; the page says so. Four
 feathers start open, the two biggest each way. The full game stays behind "I know this field".
+
+**After an outsider played it to the end** (one simulated player). Round 3 is now chosen by a rule: a cell
+that fools the computer, where with the four starting feathers the twin is already at most 1/1.8 as far off
+as any other choice, by at least 0.3 feather lengths, and none of its feathers is visibly (5%) too long.
+Two cells qualify (CB3433, AVLP404). There is one score, points, for player and computer over the same
+rounds (2 to 5); the computer pays nothing for feathers because it always sees them all. The full version
+shows real names from the start.

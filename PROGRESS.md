@@ -19,6 +19,7 @@ Read `PLAN.md` for scope. Newest entry first.
 - Playtest findings fixed (`docs/playtests/`, summary in the design page); all 30 cells replayed.
 - Opening story and practice round for newcomers added (design page, last section). Passed the hub's
   comprehension test; five bridge rounds then added (one new rule each).
+  Outsider playthrough fixed: gentler round 3, one score, plainer words, larger choices, real names in the full game.
 - Next: the owner's Gate A answer. Then the ambiguous-match table, review, and Gate B.
 
 ## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)

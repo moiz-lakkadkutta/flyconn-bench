@@ -59,7 +59,7 @@ a{color:var(--wing)}
 @media(max-width:1080px){.game{grid-template-columns:minmax(0,1fr)}.panel{max-width:560px;width:100%;margin:auto}#say{min-height:0}}
 @media(max-width:600px){
  main{padding:8px 16px 40px}body{font-size:16px}
- .stage{max-width:310px}.tools{position:absolute;left:-8px;bottom:-4px;width:112px;margin:0;gap:6px;justify-content:flex-start}.aside{font-size:14px;line-height:1.3}.aside p{margin-bottom:8px}.aside .k svg{width:22px}
+ .stage{max-width:285px}#cards svg{height:125px}.tools{position:absolute;left:-8px;bottom:-4px;width:112px;margin:0;gap:6px;justify-content:flex-start}.aside{font-size:14px;line-height:1.3}.aside p{margin-bottom:8px}.aside .k svg{width:22px}
  .cards{gap:8px}.card{padding:4px 2px 8px;border-radius:12px;font-size:13px}.card small{font-size:12px}
  .tools button{font-size:14px;padding:6px 12px;border-radius:14px;min-height:44px;background:var(--dusk)}p{margin-bottom:6px}.cards{margin:8px 0 10px}.verdict{font-size:30px}th,td{padding:7px 5px;font-size:14px}
 }
@@ -68,7 +68,7 @@ a{color:var(--wing)}
 #frame{position:relative;width:100%;max-width:min(440px,100vh - 425px);min-width:230px;margin:auto}
 #pic{display:block;width:100%}
 #tally{margin:0 auto 4px;font-weight:700}
-.bridge #frame{max-width:min(420px,100vh - 495px)}.bridge #line{min-height:4.2em}
+.bridge #frame{max-width:min(420px,100vh - 520px)}.bridge #line{min-height:4.2em}
 #pic text{font:700 27px Mulish,"Avenir Next",sans-serif;fill:var(--pale);text-anchor:middle}
 #line{font-size:21px;line-height:1.35;min-height:5.4em;margin:8px 0 12px}
 #line:focus,#tally:focus{outline:none}
@@ -81,7 +81,7 @@ a{color:var(--wing)}
 #tale .grow{animation-delay:1.1s}
 @keyframes grow{from{transform:scale(.12,1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.grow{animation:none}}
-@media(max-width:600px){#line{font-size:19px}#line p{margin-bottom:6px}#three .card svg{height:130px}.bridge #three .card svg{height:110px}}
+@media(max-width:600px){#line{font-size:19px}#line p{margin-bottom:6px}#three .card svg{height:130px}.bridge #three .card svg{height:150px}#three .card{padding:4px 1px 6px}}
 @media(max-height:700px){#spots .bud{width:35px;height:35px;margin:-18px 0 0 -18px}.bridge #three .card svg{height:84px}.bridge #line{min-height:2.8em}}
 </style>
 </head>
@@ -120,7 +120,7 @@ a{color:var(--wing)}
 </div>
 <div class="end" id="end" hidden tabindex="-1"></div>
 <details id="nums"><summary>Show the numbers</summary>
- <button class="line" id="names" aria-pressed="false">Show real cell names</button>
+ <button class="line" id="names" aria-pressed="true">Hide real cell names</button>
  <div class="scroll" id="table"></div>
  <p>Connections are synapses. Shares are of its connections in that direction that count: 5 or more synapses between two cells, with a partner that has a cell-type name. A left half is a whole cell type, so its numbers are the average of its left-side cells. The mystery is a single cell. Each feather is drawn to its own scale: the biggest share among the five sets its full length. Very small shares are drawn slightly longer so they stay visible.</p>
 </details>
@@ -146,7 +146,7 @@ const pct=v=>v==0?'0%':v<.01?'under 1%':Math.round(v*100)+'%',num=v=>v.toLocaleS
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 let flat=0; // in the story every feather has one common scale, so a longer one always means more
-let real=false,deck=[],hand=[],game=[],R,F,open,sized,sel,pick,folded,nick,anim=0;
+let real=true,deck=[],hand=[],game=[],R,F,open,sized,sel,pick,folded,nick,anim=0;
 
 const mixed=r=>{const o=shuffle([0,1,2,3]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),computer:o.indexOf(r.computer),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)})),size:{...r.size,s:m(r.size.s)}}};
 let first=true;
@@ -170,7 +170,7 @@ function blade(L){const e=Math.min(26,L*.5),k=L-e,w=wide(k),n=Math.max(1,Math.ce
 const turn=(a,s)=>`<g transform="rotate(${a})">${s}</g>`;
 const none=c=>`<circle cy="${-R0-9}" r="4.5" fill="none" stroke="${col(c)}" stroke-width="2.5"/>`;
 function solid(c,L){return `<path d="${blade(L)}" fill="${col(c)}" stroke="${DUSK}" stroke-width="2.5"/>`+
- (L>40?`<path d="M0 ${-R0-6}V${-R0-L+(L>70?34:14)}" stroke="${VEIN}" stroke-width="2.5"/>`:'')+(L>70?`<circle cy="${-R0-L+34}" r="12" fill="${VEIN}"/><circle cy="${-R0-L+34}" r="5" fill="${PALE}"/>`:'')}
+ (L>40?`<path d="M0 ${-R0-6}V${-R0-L+(L>70&&!flat?34:14)}" stroke="${VEIN}" stroke-width="2.5"/>`:'')+(L>70&&!flat?`<circle cy="${-R0-L+34}" r="12" fill="${VEIN}"/><circle cy="${-R0-L+34}" r="5" fill="${PALE}"/>`:'')}
 function half(i,side){return F.map((c,j)=>open.has(j)?turn(angle(j)*side,len(c,i)?solid(c,len(c,i)):none(c)):'').join('')}
 function overlap(i){return F.map((c,j)=>{if(!open.has(j))return '';const a=len(c,-1),b=len(c,i),m=Math.min(a,b);
  return turn(angle(j),(a>b?`<path d="${blade(a)}" fill="${DUSK}" stroke="${col(c)}" stroke-width="3" stroke-dasharray="7 6"/>`:b>a?`<path d="${blade(b)}" fill="url(#stripe)" stroke="#ff7fb0" stroke-width="3"/>`:'')+(m?solid(c,m):a||b?'':none(c)))}).join('')}
@@ -209,7 +209,7 @@ function draw(all=true){const done=pick!=null;
  $('go').textContent=done?(game.length<GAME?'Next cell':'See the result'):sel==null?'Pick a left half first':`Join ${LET[sel]} to the mystery`;
  $('size').hidden=done||sized;$('size').textContent=`Count connections, costs ${STEP}`;
  const u=$('buds');u.innerHTML='';F.forEach((c,j)=>{if(open.has(j))return;const a=angle(j)*Math.PI/180,b=document.createElement('button');b.className='bud';b.textContent='?';
-  b.style.left=(330+272*Math.sin(a))/6.6+'%';b.style.top=(330-272*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Grow feather ${j+1} of ${F.length}, ${c.way=='out'?'a cell type it sends output to':'a cell type it gets input from'}, costs ${STEP} points`);b.onclick=()=>grow(j);u.append(b)});
+  b.style.left=(330+292*Math.sin(a))/6.6+'%';b.style.top=(330-292*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Grow feather ${j+1} of ${F.length}, ${c.way=='out'?'a cell type it sends output to':'a cell type it gets input from'}, costs ${STEP} points`);b.onclick=()=>grow(j);u.append(b)});
  rescale();table();if(all)stage()}
 // Say how much smaller the choices are drawn; it depends on the window.
 function rescale(){const a=$('moth').clientWidth/660,b=$('cards').querySelector('svg')?.clientWidth/345;$('scale').hidden=pick!=null;if(a&&b)$('scale').textContent=`Drawn ${(a/b).toFixed(1)} times smaller. Tap one to compare.`}
@@ -253,12 +253,13 @@ $('picked').textContent=`The ${D.rounds.length} cells were drawn at random, then
 const svg=$('pic'),say=(...p)=>$('line').innerHTML=p.map(t=>`<p>${t}</p>`).join('');
 const label=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`,oval=(x,y,a,b,f,more='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${more}/>`;
 const both=f=>f(1)+f(-1),SHADE='#7a7fc0',GLOW='#bce8c6',PINK='#ff7fb0';
+const lobes=f=>both(k=>oval(105*k,0,125,135,f)+oval(245*k,-5,68,105,f))+oval(0,10,90,112,f)+`<path d="M0 -110V-45" stroke="${DUSK}" stroke-width="9" stroke-linecap="round"/>`;
 function fly(){const leg=(x,y,a,b,c,d)=>both(k=>`<path d="M${x*k} ${y}L${a*k} ${b}L${c*k} ${d}" fill="none" stroke="${SHADE}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
  return leg(60,-40,150,-90,185,-190)+leg(70,0,190,0,250,60)+leg(60,40,150,110,190,230)+oval(0,165,66,125,SHADE)+[110,160,210].map(y=>`<path d="M-60 ${y}Q0 ${y+22} 60 ${y}" stroke="${DUSK}" stroke-width="7" fill="none"/>`).join('')+
  both(k=>oval(0,0,58,160,'#c9ccf0',`opacity=".45" transform="translate(${105*k} 150) rotate(${-24*k})"`))+oval(0,0,80,88,'#9a9edb')+oval(0,-145,104,72,'#9a9edb')+both(k=>oval(96*k,-150,34,54,'#b8446f'))+
- both(k=>oval(28*k,-146,31,34,GLOW,`stroke="${DUSK}" stroke-width="3"`))+`<path d="M30 -172L120 -275" stroke="${PALE}" stroke-width="3"/>`+label(170,-285,'its brain')}
+ `<g transform="translate(0 -147) scale(.27 .36)">${lobes(GLOW)}</g>`+`<path d="M14 -165L120 -275" stroke="${PALE}" stroke-width="3"/>`+label(170,-285,'its brain')}
 function brain(){let seed=7,s='';const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- s+=both(k=>oval(105*k,0,125,135,'#3c3f7e')+oval(245*k,-5,68,105,'#3c3f7e'));
+ s+=lobes('#3c3f7e');
  for(let i=0;i<75;i++){const far=i%3==0,a=rnd()*6.283,d=Math.sqrt(rnd()),x=(far?245:112)+d*(far?54:92)*Math.cos(a),y=d*(far?88:112)*Math.sin(a);if(Math.hypot(x-120,y+20)>28)s+=both(k=>`<circle cx="${x*k}" cy="${y}" r="5.5" fill="${SHADE}"/>`)}
  return s+`<path d="M-120 -20Q0 -250 120 -20" fill="none" stroke="${PALE}" stroke-width="4" stroke-dasharray="10 9"/>`+both(k=>`<circle cx="${120*k}" cy="-20" r="17" fill="${GLOW}" stroke="${DUSK}" stroke-width="4"/>`)+label(0,-165,'twins')+label(-170,200,'left side')+label(170,200,'right side')}
 const spot=c=>-R0-Math.max(len(c,-1),30)+34;
@@ -268,7 +269,7 @@ const feathers=()=>F.map((c,j)=>turn(angle(j),`<g class="grow">${solid(c,len(c,-
 const NEAR='-215 -215 460 460',TALE=[
  {pic:fly,alt:'A fruit fly seen from above. Its brain, inside the head, is lit up.',say:['Scientists are mapping the brain of a fruit fly, cell by cell. Pairing up its cells is one way to check the map.'],on:'Show me how'},
  {pic:brain,alt:'A brain with a left side and a right side. One cell on each side is lit up, and a line joins the two as twins.',say:['A brain has two sides. Nearly every cell on one side has a twin on the other: a cell of the same kind. Some have several.'],on:'How do I spot a twin?'},
- {pic:()=>lines()+feathers()+cell+label(-105,10,'one cell')+label(-120,-150,'cells it is')+label(-120,-120,'connected to')+`<path d="M-32 -140L${-spot(F[0])*.309-24} ${spot(F[0])*.951+4}" stroke="${PALE}" stroke-width="3"/>`,alt:'One cell with eight feathers, each leading to a kind of cell it is connected to. Some feathers are longer.',say:['You can spot a twin by its connections, as you might know a friend by the people they call most.','Each feather is a kind of cell it is connected to. Longer means more contact points.'],on:'Find its twin',near:true}];
+ {pic:()=>lines()+feathers()+cell+label(-105,10,'one cell')+label(-120,-150,'cells it is')+label(-120,-120,'connected to')+`<path d="M-32 -140L${-spot(F[0])*.309-24} ${spot(F[0])*.951+4}" stroke="${PALE}" stroke-width="3"/>`,alt:'One cell with eight feathers, each leading to a kind of cell it is connected to. Some feathers are longer.',say:['You can spot a twin by its connections, as you might know a friend by the people they call most.','Each feather is a kind of cell it is connected to. Longer means they touch in more places.'],on:'Find its twin',near:true}];
 let page=0,P,trial=0;
 function tell(){const t=TALE[page];svg.setAttribute('viewBox',t.near?NEAR:'-330 -330 660 660');svg.innerHTML=t.pic();svg.setAttribute('aria-label',t.alt);say(...t.say);$('on').textContent=t.on;$('expert').hidden=page>0}
 const sizes=i=>F.map((c,j)=>open.has(j)?Math.round(len(c,i)/LEN*100):'hidden').join(', ');
@@ -283,25 +284,26 @@ function board(k){ // same meaning as in stage(): 1 lying open, -1 folded over, 
 function flip(to,then=()=>{}){cancelAnimationFrame(anim);folded=to;if(still.matches){board();return then()}
  const t0=performance.now(),a=to?1:-1;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/800)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);if(p<1){board(a*(1-2*e));anim=requestAnimationFrame(f)}else{board();then()}})(t0)}
 const trio=r=>{const o=shuffle([0,1,2]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),computer:o.indexOf(r.computer),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)}))}};
-function load(r){R=P=trio(r);F=[...P.clues.filter(c=>c.way=='out'),...P.clues.filter(c=>c.way=='in')];open=new Set(F.keys());sel=pick=null;trial++;flat=.89*Math.max(...P.clues.flatMap(c=>[c.x,...c.s]))}
+function load(r){R=P=trio(r);F=[...P.clues.filter(c=>c.way=='out'),...P.clues.filter(c=>c.way=='in')];open=new Set(F.keys());sel=pick=null;trial++;flat=LEN/296*Math.max(...P.clues.flatMap(c=>[c.x,...c.s]))}
 /* step 0 is practice. Then one new rule per round: 1 hidden feathers, 2 points, 3 the computer. */
 const ROUNDS=5,COST=10;let step=0,log=[],pile=[],games=0;
-const cost=()=>COST*(open.size-4),scored=()=>step>1||games>0,rival=()=>step>2||games>0;
+const worth3=()=>100-COST*(open.size-4),sum=k=>log.reduce((a,g)=>a+g[k],0),scored=()=>step>1||games>0,rival=()=>step>2||games>0;
 const RULES=['Here is our cell, from the right side. Which of these three is its twin from the left side? Tap one to try it.',
  'Some feathers are hidden now. Tap a ? to show one. Try the cells, then choose the twin.',
- `Now for points: the twin earns 100. Each ? you tap costs ${COST}.`,
- 'Now you have a rival: a computer chooses too. We added cells it gets wrong.'];
-function cards3(){const done=pick!=null;[...$('three').children].forEach((b,i)=>{const tag=done?[i==P.label&&'Twin',i==pick&&'You',rival()&&i==P.computer&&'Computer'].filter(Boolean):[];
+  `Now for points: a twin earns 100. Each ? you tap takes off ${COST}.`,
+ 'Now you play against a computer. It found the last twin, so it has 100. It is usually right, but we chose some cells that fool it.'];
+// Crop the three drawings to what they hold, all at one scale, so they are as large as the card allows.
+function crop(){let x=60,t=60,b=60;P.lineup.forEach((_,i)=>F.forEach((c,j)=>{const a=angle(j)*Math.PI/180,l=R0+len(c,i);x=Math.max(x,l*Math.sin(a)+22);t=Math.max(t,l*Math.cos(a)+22);b=Math.max(b,-l*Math.cos(a)+22)}));return `${-x} ${-t} ${x+4} ${t+b}`}
+function cards3(){const box=crop();const done=pick!=null;[...$('three').children].forEach((b,i)=>{const tag=done?[i==P.label&&'Twin',i==pick&&'You',rival()&&i==P.computer&&'Computer'].filter(Boolean):[];
  b.classList.toggle('on',done?i==P.label:i==sel);done?(b.removeAttribute('aria-pressed'),b.setAttribute('aria-disabled',true)):b.setAttribute('aria-pressed',i==sel);
  b.setAttribute('aria-label',`Cell ${LET[i]}${tag.length?', '+tag.join(', '):''}. Feather lengths from the top: ${sizes(i)}`);
- b.innerHTML=`<svg viewBox="-325 -325 345 650" aria-hidden="true">${half(i,-1)}${mid(-1)}</svg>${LET[i]}${tag.length?`<small>${tag.join(', ')}</small>`:''}`});
- $('choose').hidden=!step||done;$('choose').disabled=sel==null;$('choose').textContent=sel==null?'Try a cell first':`${LET[sel]} is the twin`;
- $('tally').hidden=!step;$('tally').textContent=`Round ${step} of ${ROUNDS}`+(scored()&&!done?`, worth ${100-cost()} points`:'')+(log.some(g=>g.rival)?`. You ${wins('you')}, computer ${wins('pc')}`:'');
+ b.innerHTML=`<svg viewBox="${box}" aria-hidden="true">${half(i,-1)}${mid(-1)}</svg>${LET[i]}${tag.length?`<small>${tag.join(', ')}</small>`:''}`});
+ $('choose').hidden=!step||done;$('choose').disabled=sel==null;$('choose').textContent=sel==null?'Try a cell first':`${LET[sel]} is the twin`+(scored()?`, for ${worth3()} points`:'');
+ $('tally').hidden=!step;$('tally').textContent=`Round ${step} of ${ROUNDS}`+(scored()?`. You ${sum('you')}`+(rival()?`, computer ${sum('pc')}`:' points'):', no score yet');
  const u=$('spots');u.innerHTML='';if(!done)F.forEach((c,j)=>{if(open.has(j))return;const a=angle(j)*Math.PI/180,b=document.createElement('button');b.className='bud';b.textContent='?';
   b.style.left=(330+285*Math.sin(a))/6.6+'%';b.style.top=(330-285*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Show hidden feather ${j+1} of 8${scored()?`, costs ${COST} points`:''}`);
   b.onclick=()=>{if(blocked('act'))return;arm('act');cancelAnimationFrame(anim);open.add(j);board();cards3();const n=u.children;(n[Math.min(F.filter((c,i)=>i<j&&!open.has(i)).length,n.length-1)]||$('line')).focus({preventScroll:true})};u.append(b)})}
-const wins=k=>log.filter(g=>g.rival&&g[k]).length;
-function practise(){svg.setAttribute('viewBox','-330 -330 660 660');$('tale').classList.toggle('bridge',step>0);$('on').hidden=true;$('true').hidden=true;$('expert').hidden=true;$('three').hidden=false;$('three').innerHTML='';
+function practise(){$('frame').hidden=false;svg.setAttribute('viewBox','-330 -330 660 660');$('tale').classList.toggle('bridge',step>0);$('on').hidden=true;$('true').hidden=true;$('expert').hidden=true;$('three').hidden=false;$('three').innerHTML='';
  folded=false;say(games&&step==1?'Which one is the twin? The computer is playing too.':games||step>3?'Which one is the twin?':RULES[step]);
  P.lineup.forEach((_,i)=>{const b=document.createElement('button');b.className='card';
   b.onclick=()=>{if(blocked('card')||pick!=null)return;const t=++trial;sel=i;cards3();if(step)return flip(true);say('Folding it over our cell\u2026');
@@ -311,18 +313,25 @@ function practise(){svg.setAttribute('viewBox','-330 -330 660 660');$('tale').cl
   $('three').append(b)});board();cards3();$(step?'tally':'line').focus({preventScroll:true})}
 function reveal(next,...text){const t=trial;$('on').hidden=false;$('true').hidden=false;$('on').textContent=next;arm('act');say(...text);
  $('on').focus({preventScroll:true});$('on').scrollIntoView({block:'nearest'});const show=()=>{if(t==trial&&!$('tale').hidden)flip(false)};still.matches||step?show():setTimeout(show,900)}
-$('choose').onclick=()=>{if(blocked('act')||sel==null||pick!=null)return;const pts=100-cost(),you=sel==P.label,pc=P.computer==P.label,had=scored(),v=rival();
- pick=sel;log.push({you,pc,pts:you&&had?pts:0,had,rival:v});open=new Set(F.keys());sel=P.label;trial++;cards3();
- reveal(step<ROUNDS?'Next round':'See the result',`<strong>${you?'That is the twin!':`Not quite. The twin is ${LET[P.label]}, shown here.`}</strong>${had?` ${you?pts:0} points.`:''}`,
-  ...(v?[pc?'The computer found it too.'.replace(' too',you?' too':''):you?'You beat the computer: it chose '+LET[P.computer]+'.':'The computer got it wrong too.']:[]))};
+const TIPS={1:'Even twins differ a little, so choose the closest overall.',2:'Careful from now on: hidden feathers can change the picture.'};
+$('choose').onclick=()=>{if(blocked('act')||sel==null||pick!=null)return;const you=sel==P.label,pc=P.computer==P.label,had=scored(),pts=you&&had?worth3():0;
+ pick=sel;log.push({you:pts,pc:pc&&had?100:0});open=new Set(F.keys());sel=P.label;trial++;cards3();
+ reveal(step<ROUNDS?'Next round':'See the result',`<strong>${you?'That is the twin!':`Not quite. The twin is ${LET[P.label]}, shown here.`}</strong>${pts?` You earn ${pts} points.`:''}`,
+  ...(rival()?[pc?`The computer found it${you?' too':''} and earns 100.`:you?`The computer was fooled: it chose ${LET[P.computer]}.`:'The computer was fooled too.']:[]),...(!games&&TIPS[step]?[TIPS[step]]:[]))};
 // Four open feathers to start: the biggest two of each direction, so every cell has a shape.
 function nextRound(){step++;const r=pile.shift();load(r);const o=P.clues.filter(c=>c.way=='out'),n=P.clues.filter(c=>c.way=='in');open=new Set([o[0],n[0],o[1],n[1]].map(c=>F.indexOf(c)));practise();scrollTo(0,0)}
+// Round 3 is the first cell that fools the computer, so it must be gentle: with only the four starting
+// feathers the twin is already clearly closest (half the distance of any other, or nearly) and none of its feathers is visibly too long.
+const begin=r=>['out','in'].flatMap(w=>r.clues.filter(c=>c.way==w).slice(0,2));
+const gentle=r=>{const cs=begin(r),top=Math.max(...r.clues.flatMap(c=>[c.x,...c.s])),d=[0,1,2].map(j=>cs.reduce((a,c)=>a+Math.abs(c.x-c.s[j]),0)/top),own=d[r.label];
+ return Math.min(...d.filter((_,j)=>j!=r.label))>Math.max(own*1.8,own+.3)&&cs.every(c=>c.s[r.label]-c.x<.05*top)};
 function fill(){ // five rounds: three the computer gets right, two it gets wrong; no repeats until all are used
- if(!fill.hit?.length){const ok=r=>r.label==r.computer;fill.hit=shuffle(D.simple.filter(ok));fill.miss=shuffle(D.simple.filter(r=>!ok(r)))}
+ if(!fill.hit?.length){const ok=r=>r.label==r.computer;fill.hit=shuffle(D.simple.filter(ok));fill.miss=shuffle(D.simple.filter(r=>!ok(r)));
+  if(!games){const i=fill.miss.findIndex(gentle);[fill.miss[0],fill.miss[i]]=[fill.miss[i],fill.miss[0]]}}
  const h=fill.hit.splice(0,3),m=fill.miss.splice(0,2);pile=games?shuffle([...h,...m]):[h[0],h[1],m[0],h[2],m[1]];step=0;log=[]}
-function result(){const y=wins('you'),p=wins('pc'),n=log.filter(g=>g.rival).length,q=log.filter(g=>g.had),left=fill.hit.length+fill.miss.length;pick=null;games++;step=ROUNDS+1;
- $('tally').hidden=$('three').hidden=true;$('tale').classList.remove('bridge');
- say(`<strong>${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}: ${y} to ${p}.</strong>`,`You earned ${q.reduce((a,g)=>a+g.pts,0)} of ${q.length*100} points.`,'We chose cells that are easy to see and added many the computer gets wrong. Usually it is right.',left?`${left} new cells are left.`:'You have seen every easy cell. More rounds will repeat them.');
+function result(){const y=sum('you'),p=sum('pc'),left=fill.hit.length+fill.miss.length;pick=null;games++;step=ROUNDS+1;trial++;cancelAnimationFrame(anim);
+ $('tally').hidden=$('three').hidden=$('frame').hidden=true;$('tale').classList.remove('bridge');
+ say(`<strong>${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}: ${y} to ${p} points.</strong>`,'We chose cells that are easy to see, and some that fool the computer. Across the whole map it is usually right.',left?`${left} new cells are left.`:'You have seen every easy cell. More rounds will repeat them.');
  $('on').textContent='Play five more';$('expert').hidden=false;$('expert').textContent='Try the full version, with real names and numbers';$('on').focus({preventScroll:true})}
 function play(){cancelAnimationFrame(anim);trial++;flat=0;$('tale').hidden=true;$('full').hidden=false;newGame();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})}
 $('on').onclick=()=>{if(blocked('act'))return;arm('act');arm('card');
