@@ -45,7 +45,7 @@ PROVENANCE = "provenance.json"
 CARD = "README.md"
 
 TABLE_DESCRIPTIONS: dict[str, str] = {
-    "neurons": "One row per neuron: harmonized annotations and predicted transmitter.",
+    "neurons": "One row per neuron: harmonized annotations and transmitter labels.",
     "edges": "Neuron-to-neuron edges; `weight` is the synapse count of the pair.",
     "edges_roi": "Edges split by ROI / neuropil (one row per pair and ROI).",
     "nt_probs": "Per-neuron transmitter probabilities aggregated from per-synapse predictions.",
