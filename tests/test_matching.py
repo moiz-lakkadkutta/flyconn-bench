@@ -18,6 +18,7 @@ from flyconn_bench.rounds import (
     first_clue_settles,
     fit,
     good_opener,
+    practice,
     write_game,
 )
 
@@ -103,3 +104,20 @@ def test_fit_fair_and_opener() -> None:
     assert good_opener(r)
     r["clues"] = [{"x": 0.5, "s": [0.48, 0.5, 0.0, 0.0]}]
     assert not fair(r)
+
+
+def test_practice_needs_a_plain_match() -> None:
+    r = {
+        "neuron_id": 7,
+        "label": 1,
+        "lineup": ["empty", "twin", "b", "c"],
+        "clues": [{"x": 0.2, "s": [0.0, 0.2, 0.05, 0.08]}] * 8,
+        "size": {"x": 100, "s": [1, 2, 3, 4]},
+    }
+    p = practice(r)
+    assert p is not None
+    assert p["lineup"] == ["twin", "b", "c"]
+    assert p["label"] == 0
+    assert p["size"]["s"] == [2, 3, 4]
+    r["clues"] = [{"x": 0.2, "s": [0.0, 0.1, 0.05, 0.08]}] * 8
+    assert practice(r) is None

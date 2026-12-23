@@ -32,7 +32,7 @@ header{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-con
 .aside .k{display:flex;gap:10px;align-items:center}
 .aside .k svg{flex:none;width:30px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:14px 0}
 .card{display:block;border-radius:16px;padding:8px 4px 10px;background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--rule);overflow-wrap:break-word}
 .card:not([aria-disabled]):hover{box-shadow:inset 0 0 0 2px var(--pale)}
 .card[aria-disabled]{cursor:default}
@@ -63,10 +63,38 @@ a{color:var(--wing)}
  .cards{gap:8px}.card{padding:4px 2px 8px;border-radius:12px;font-size:13px}.card small{font-size:12px}
  .tools button{font-size:14px;padding:6px 12px;border-radius:14px;min-height:44px;background:var(--dusk)}p{margin-bottom:6px}.cards{margin:8px 0 10px}.verdict{font-size:30px}th,td{padding:7px 5px;font-size:14px}
 }
+#tale{max-width:560px;margin:auto;text-align:center}
+#tale h1{margin-bottom:6px}
+#pic{display:block;width:100%;max-width:min(440px,100vh - 425px);min-width:250px;margin:auto}
+#pic text{font:700 27px Mulish,"Avenir Next",sans-serif;fill:var(--pale);text-anchor:middle}
+#line{font-size:21px;line-height:1.35;min-height:5.4em;margin:8px 0 12px}
+#line:focus{outline:none}
+#line p{margin:0 auto 8px;max-width:34ch}
+#three{max-width:420px;margin:0 auto 12px}#three .card svg{height:150px}
+#three .card{font-size:19px}
+.quiet{background:none;color:var(--wing);font-size:16px;text-decoration:underline;margin-top:6px}
+#tale details{text-align:left}
+.grow{animation:grow .9s ease-out both}
+@keyframes grow{from{transform:scale(.12,1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.grow{animation:none}}
+@media(max-width:600px){#line{font-size:19px}#line p{margin-bottom:6px}#three .card svg{height:130px}}
 </style>
 </head>
 <body>
 <main>
+<div id="tale">
+ <h1>Find a brain cell's twin</h1>
+ <svg id="pic" viewBox="-330 -330 660 660" role="img"></svg>
+ <div id="line" aria-live="polite" tabindex="-1"></div>
+ <div class="cards" id="three" role="group" aria-label="Three cells from the left side" hidden></div>
+ <button class="go" id="on"></button>
+ <button class="quiet" id="expert">I know this field</button>
+ <details id="true" hidden><summary>What is real here?</summary>
+ <p>The connections are real. They come from MaleCNS, a published map of one male fruit fly's brain and nerve cord. In that map, 99.8% of the cells that have a named kind and a known side have at least one cell of the same kind on the other side.</p>
+ <p>This pair was picked because it is easy: there is one cell of this kind on each side, and they are almost identical. Most matches are harder. The feathers show eight kinds of cells it is connected to: its biggest connections and two unusual ones, not all of them. Green ones get signals from the cell; orange ones send signals to it. Length is the share of all its signals out, or in, by number of connections.</p>
+ <p>The fly and the brain are sketches, and the dots in the brain are not real positions. "Twin" means scientists gave both cells the same type name. They may have looked at connections to do so.</p></details>
+</div>
+<div id="full" hidden>
 <header><h1>Find its other half</h1><p id="where" role="status"></p></header>
 <p id="intro">The right half is a mystery brain cell. Each feather is a cell type it is wired to; longer means a bigger share of its connections. Which left half is its twin?</p>
 <div class="game" id="play">
@@ -99,6 +127,7 @@ a{color:var(--wing)}
  <p id="picked"></p>
  <p>Wiring: MaleCNS v1.0 (CC BY 4.0), <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>. Matching method: <a href="https://github.com/moiz-lakkadkutta/flyconn">flyconn</a>.</p></div>
 </section>
+</div>
 </main>
 <script>
 const D=/*DATA*/;
@@ -107,6 +136,7 @@ const NICK='Otto Ines Bruno Mabel Kofi Yuki Pip Zara Hugo Nell Ravi Lola Finn Su
 const pct=v=>v==0?'0%':v<.01?'under 1%':Math.round(v*100)+'%',num=v=>v.toLocaleString('en');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const still=matchMedia('(prefers-reduced-motion:reduce)');
+let flat=0; // in the story every feather has one common scale, so a longer one always means more
 let real=false,deck=[],hand=[],game=[],R,F,open,sized,sel,pick,folded,nick,anim=0;
 
 const mixed=r=>{const o=shuffle([0,1,2,3]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),computer:o.indexOf(r.computer),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)})),size:{...r.size,s:m(r.size.s)}}};
@@ -122,7 +152,7 @@ function deal(){ // every game mixes computer hits and misses; no repeats until 
 /* Drawing. Width is the same for every feather, so only length carries the number. */
 const R0=26,LEN=285,DUSK='#2a2c60',VEIN='#7a2448',PALE='#f1f5e6';
 const angle=i=>18+i*144/(F.length-1),col=c=>c.way=='out'?'#bce8c6':'#f6b884';
-const val=(c,i)=>i<0?c.x:c.s[i],len=(c,i)=>{const v=val(c,i);return v?Math.max(9,LEN*v/Math.max(c.x,...c.s)):0};
+const val=(c,i)=>i<0?c.x:c.s[i],len=(c,i)=>{const v=val(c,i);return v?Math.max(9,LEN*v/(flat||Math.max(c.x,...c.s))):0};
 // Width depends only on distance from the body, so a short feather is a long one cut off.
 const wide=t=>4+25*(1-Math.exp(-t/75));
 function blade(L){const e=Math.min(26,L*.5),k=L-e,w=wide(k),n=Math.max(1,Math.ceil(k/14)),l=[],r=[];
@@ -209,7 +239,57 @@ const miss=D.rounds.filter(r=>r.label!=r.computer).length;
 $('computer').textContent=`A program that compares all of a cell's partners at once and picks the closest of ${num(D.types)} left-side cell types. It agrees with the published name for ${(100*D.agree/D.tested).toFixed(1)}% of the ${num(D.tested)} right-side cells tested (those with at least ${D.min_synapses} counted connections); averaged over cell types, ${(100*D.agree_per_type).toFixed(1)}%. Connections of fewer than 5 synapses are ignored.`;
 const K=D.counts;
 $('picked').textContent=`The ${D.rounds.length} cells were drawn at random, then filtered to make a good game. In ${miss} of them the computer disagrees with the published name, so it does much worse here than overall. We kept only cells where, with every feather open, the published twin is the closest fit, and dropped feathers that none of the four has. So the drawings favour the published name, even where the computer, which sees every partner, does not. Of the ${K.easy+K.hard} it gets right, the free feather is a clear giveaway in ${K.easy}; in the rest it is close or misleading. The other suspects are the computer's closest alternatives.`;
-newGame();
+
+/* The story and the practice round, for someone who has never heard of any of this. */
+const svg=$('pic'),say=(...p)=>$('line').innerHTML=p.map(t=>`<p>${t}</p>`).join('');
+const label=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`,oval=(x,y,a,b,f,more='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${more}/>`;
+const both=f=>f(1)+f(-1),SHADE='#7a7fc0',GLOW='#bce8c6',PINK='#ff7fb0';
+function fly(){const leg=(x,y,a,b,c,d)=>both(k=>`<path d="M${x*k} ${y}L${a*k} ${b}L${c*k} ${d}" fill="none" stroke="${SHADE}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
+ return leg(60,-40,150,-90,185,-190)+leg(70,0,190,0,250,60)+leg(60,40,150,110,190,230)+oval(0,165,66,125,SHADE)+[110,160,210].map(y=>`<path d="M-60 ${y}Q0 ${y+22} 60 ${y}" stroke="${DUSK}" stroke-width="7" fill="none"/>`).join('')+
+ both(k=>oval(0,0,58,160,'#c9ccf0',`opacity=".45" transform="translate(${105*k} 150) rotate(${-24*k})"`))+oval(0,0,80,88,'#9a9edb')+oval(0,-145,104,72,'#9a9edb')+both(k=>oval(96*k,-150,34,54,'#b8446f'))+
+ both(k=>oval(28*k,-146,31,34,GLOW,`stroke="${DUSK}" stroke-width="3"`))+`<path d="M30 -172L120 -275" stroke="${PALE}" stroke-width="3"/>`+label(170,-285,'its brain')}
+function brain(){let seed=7,s='';const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ s+=both(k=>oval(105*k,0,125,135,'#3c3f7e')+oval(245*k,-5,68,105,'#3c3f7e'));
+ for(let i=0;i<75;i++){const far=i%3==0,a=rnd()*6.283,d=Math.sqrt(rnd()),x=(far?245:112)+d*(far?54:92)*Math.cos(a),y=d*(far?88:112)*Math.sin(a);if(Math.hypot(x-120,y+20)>28)s+=both(k=>`<circle cx="${x*k}" cy="${y}" r="5.5" fill="${SHADE}"/>`)}
+ return s+`<path d="M-120 -20Q0 -250 120 -20" fill="none" stroke="${PALE}" stroke-width="4" stroke-dasharray="10 9"/>`+both(k=>`<circle cx="${120*k}" cy="-20" r="17" fill="${GLOW}" stroke="${DUSK}" stroke-width="4"/>`)+label(0,-165,'twins')+label(-170,200,'left side')+label(170,200,'right side')}
+const spot=c=>-R0-Math.max(len(c,-1),30)+34;
+const lines=()=>F.map((c,j)=>turn(angle(j),`<path d="M0 -20V${spot(c)}" stroke="${PALE}" stroke-width="4"/><circle cy="${spot(c)}" r="15" fill="${col(c)}"/>`)).join('');
+const cell=`<circle r="30" fill="${PALE}"/>`,mid=k=>`<path d="M0 -30A30 30 0 0 ${k>0?1:0} 0 30Z" fill="${PALE}"/>`;
+const feathers=()=>F.map((c,j)=>turn(angle(j),`<g class="grow">${solid(c,len(c,-1))}</g>`)).join('');
+const NEAR='-215 -215 460 460',TALE=[
+ {pic:fly,alt:'A fruit fly seen from above. Its brain, inside the head, is lit up.',say:['Scientists are mapping the brain of a fruit fly, cell by cell. Pairing up its cells is one way to check the map.'],on:'Show me how'},
+ {pic:brain,alt:'A brain with a left side and a right side. One cell on each side is lit up, and a line joins the two as twins.',say:['A brain has two sides. Nearly every cell on one side has a twin on the other: a cell of the same kind.'],on:'How do I spot a twin?'},
+ {pic:()=>lines()+cell+label(-105,10,'one cell')+label(-120,-150,'cells it is')+label(-120,-120,'connected to')+`<path d="M-32 -140L${-spot(F[0])*.309-22} ${spot(F[0])*.951+4}" stroke="${PALE}" stroke-width="3"/>`,alt:'One cell with eight lines going out to the kinds of cells it is connected to. Some lines are longer.',say:['You can spot a twin by the cells it is connected to, as you might know a friend by the people they call most.'],on:'Next',near:true},
+ {pic:()=>lines()+feathers()+cell+label(-105,10,'one cell'),alt:'The same cell. Each line has become a feather. Some feathers are longer.',say:['Let us draw each connection as a feather. A longer feather is a stronger connection.'],on:'Find its twin',near:true}];
+let page=0,P,trial=0;
+function tell(){const t=TALE[page];svg.setAttribute('viewBox',t.near?NEAR:'-330 -330 660 660');svg.innerHTML=t.pic();svg.setAttribute('aria-label',t.alt);say(...t.say);$('on').textContent=t.on;$('expert').hidden=page>0}
+const sizes=i=>F.map(c=>Math.round(len(c,i)/LEN*100)).join(', ');
+function board(k){ // same meaning as in stage(): 1 lying open, -1 folded over, undefined settled
+ let s=STRIPE+label(215,-290,'right side')+label(-215,-290,'left side');
+ if(sel==null)s+=half(-1,1)+`<path d="M-24 -230A240 240 0 0 0 -24 230Z" fill="none" stroke="${PALE}" stroke-width="3" stroke-dasharray="10 10"/>`+label(-108,-8,'its twin')+label(-108,26,'goes here');
+ else if(k!=null)s+=half(-1,1)+`<g transform="scale(${k} 1)" opacity="${k<0?.75:1}">${half(sel,-1)}</g>`;
+ else if(folded){s+=overlap(sel);const row=(y,q,t)=>`<g transform="translate(-300 ${y}) scale(1.5)">${SWATCH[q]}</g><text x="-228" y="${y+32}" style="text-anchor:start">${t}</text>`;s+=row(-70,'agree','same')+row(-15,'less','too short')+row(40,'more','too long')}
+ else s+=half(-1,1)+half(sel,-1);
+ svg.innerHTML=s+mid(1)+(sel==null?'':mid(-1));
+ svg.setAttribute('aria-label',`Our cell from the right side, feather lengths from the top: ${sizes(-1)}. `+(sel==null?'Its twin is missing on the left.':`Cell ${LET[sel]}, ${folded?'folded over it':'beside it'}: ${sizes(sel)}.`))}
+function flip(to,then=()=>{}){cancelAnimationFrame(anim);folded=to;if(still.matches){board();return then()}
+ const t0=performance.now(),a=to?1:-1;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/800)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);if(p<1){board(a*(1-2*e));anim=requestAnimationFrame(f)}else{board();then()}})(t0)}
+function practise(){svg.setAttribute('viewBox','-330 -330 660 660');page=TALE.length;$('on').hidden=true;$('three').hidden=false;$('three').innerHTML='';board();
+ say('Here is our cell, from the right side. Which of these three is its twin from the left side? Tap one to try it.');
+ P.lineup.forEach((_,i)=>{const b=document.createElement('button');b.className='card';b.setAttribute('aria-pressed',false);b.setAttribute('aria-label',`Cell ${LET[i]}. Feather lengths from the top: ${sizes(i)}`);
+  b.innerHTML=`<svg viewBox="-325 -325 345 650" aria-hidden="true">${half(i,-1)}${mid(-1)}</svg>${LET[i]}`;
+  b.onclick=()=>{if(blocked('card')||pick!=null)return;const t=++trial;sel=i;[...$('three').children].forEach((x,j)=>{x.classList.toggle('on',j==i);x.setAttribute('aria-pressed',j==i)});say('Folding it over our cell\u2026');
+   flip(true,()=>{if(t!=trial)return;if(i!=P.label)return say(`Not this one. ${LET[i]} is connected to other cells, or in other amounts. Try another.`);
+    pick=i;$('three').hidden=true;$('on').hidden=false;$('true').hidden=false;$('on').textContent='Go on to the full game';arm('act');
+    say('<strong>You found the twin!</strong>','These are two real cells, one on each side of a fly\'s brain. They connect to the same kinds of cells, almost equally strongly.','The full game is harder and shows real names and numbers.');
+    $('on').focus({preventScroll:true});const open2=()=>{if(!$('tale').hidden)flip(false)};still.matches?open2():setTimeout(open2,900)})};
+  $('three').append(b)});$('line').focus({preventScroll:true})}
+function play(){cancelAnimationFrame(anim);flat=0;$('tale').hidden=true;$('full').hidden=false;newGame();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})}
+$('on').onclick=()=>{if(blocked('act'))return;arm('act');arm('card');if(pick!=null)return play();if(++page<TALE.length)return tell();practise()};
+$('expert').onclick=play;
+R=P=(r=>{const o=shuffle([...r.lineup.keys()]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)}))}})(D.practice);
+F=[...P.clues.filter(c=>c.way=='out'),...P.clues.filter(c=>c.way=='in')];open=new Set(F.keys());sel=pick=null;flat=.89*Math.max(...P.clues.flatMap(c=>[c.x,...c.s]));tell();
+
 </script>
 </body>
 </html>

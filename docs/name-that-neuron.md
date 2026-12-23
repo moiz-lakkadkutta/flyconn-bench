@@ -62,3 +62,18 @@ or buy extra clues; the reveal's cards are locked and uncovered on phones; three
 IN14A044, DNge014) are gone because every round must now be fair; shares, small rings and the free
 feather are described correctly; choices are shuffled each time; the first cell has clearly different
 shapes; cards and moth have text alternatives. Not built: anything against repetition by game 2.
+
+## Opening for newcomers (2026-12-23)
+
+The owner found the start confusing for a first-time player. The page now opens with four pictures and
+one unlosable practice round in everyday words, then leads to the game above, which is unchanged.
+"I know this field" on the first screen skips straight to it.
+
+- Claims checked in MaleCNS v1.0: of 147,167 cells with a type and a left or right side, 146,801 (99.8%)
+  have a cell of the same type on the other side, hence "nearly every". The hub's "many cells look alike"
+  is left out: nothing here measures looks.
+- The practice pair (LAL082, neuron 512077) is one cell per side, as are both decoys, so "twin" and "two
+  real cells" are literal. It is the first computer hit that is plain to see (`pick_practice`).
+- In the story all feathers share one scale, so longer always means more within a colour. In the full
+  game each feather has its own scale.
+- Not built yet: the steps between practice and the full game (one new rule per round).

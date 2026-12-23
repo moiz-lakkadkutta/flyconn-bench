@@ -131,6 +131,41 @@ def first_clue_settles(r: dict[str, Any]) -> bool:
     return own + CLEAR < min(d)
 
 
+def practice(r: dict[str, Any]) -> dict[str, Any] | None:
+    """The same round with three suspects, if the match is plain to see; else None.
+
+    The twin is almost identical, both others are far off, and neither of them looks empty.
+    """
+    drawn = [sum(c["s"][j] / max(c["x"], *c["s"]) for c in r["clues"]) for j in range(4)]
+    wrong = sorted((j for j in range(4) if j != r["label"]), key=lambda j: drawn[j])
+    keep = [j for j in range(4) if j != wrong[0]]
+    r = {
+        "neuron_id": r["neuron_id"],
+        "lineup": [r["lineup"][j] for j in keep],
+        "label": keep.index(r["label"]),
+        "clues": [{**c, "s": [c["s"][j] for j in keep]} for c in r["clues"]],
+        "size": {**r["size"], "s": [r["size"]["s"][j] for j in keep]},
+    }
+    d = fit(r)
+    own = d.pop(r["label"])
+    plain = len(r["clues"]) == 8 and own < 0.6 and min(d) > 4 and drawn[wrong[1]] > 1.5
+    return r if plain else None
+
+
+def pick_practice(
+    builder: RoundBuilder, records: list[dict[str, Any]], pairs: set[str], seed: int
+) -> dict[str, Any] | None:
+    """The first computer hit that is plain to see and whose types are all one-per-side pairs,
+    so that "twin" is literally true: one cell on the right, one on the left."""
+    rng = np.random.default_rng(seed)
+    for row in records:
+        if row["best_type"] == row["cell_type"] and row["cell_type"] in pairs:
+            r = builder.describe(row, rng)
+            if len(r["lineup"]) == 4 and (p := practice(r)) and set(p["lineup"]) <= pairs:
+                return p
+    return None
+
+
 def build_rounds(
     matcher: SideMatcher, matches: pd.DataFrame, n: int = 30, seed: int = 20261223
 ) -> dict[str, Any]:
@@ -151,11 +186,17 @@ def build_rounds(
     want["hard"] = n - sum(want.values())
     got: dict[str, list[dict[str, Any]]] = {k: [] for k in want}
     records: list[dict[str, Any]] = one.to_dict("records")  # pyright: ignore[reportAssignmentType]
+    n_side = pd.crosstab(matches["cell_type"], matches["side"])
+    alone = [
+        str(k) for k, row in zip(n_side.index, n_side.to_numpy(), strict=True) if (row == 1).all()
+    ]
+    warm_up = pick_practice(builder, records, set(alone), seed)
+    used = warm_up["lineup"][warm_up["label"]] if warm_up else None
     for row in records:
         if all(len(got[k]) == want[k] for k in want):
             break
         label, best = str(row["cell_type"]), str(row["best_type"])
-        if CATCH_ALL.search(label) or CATCH_ALL.search(best):
+        if label == used or CATCH_ALL.search(label) or CATCH_ALL.search(best):
             continue
         # A miss must not be caused only by blanking the cell's own type as a partner.
         if label != best and row["best_type_unblanked"] == label:
@@ -180,6 +221,7 @@ def build_rounds(
         "types": len(matcher.atlas.labels),
         "min_synapses": MIN_SYNAPSES,
         "counts": {k: len(v) for k, v in got.items()},
+        "practice": warm_up,
         "rounds": [r for v in got.values() for r in v],
     }
 
