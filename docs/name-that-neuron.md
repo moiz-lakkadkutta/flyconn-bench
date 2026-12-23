@@ -27,3 +27,23 @@ their own label, with the partners that say so. Each row is a question for a hum
 - Every score is shown as arithmetic. The classifier's similarity is given as a rank, never a bare number.
 - MaleCNS v1.0 only (CC BY 4.0). No FlyWire data; flyconn's published accuracy against FlyWire is a
   different, harder test and is not quoted as this opponent's accuracy.
+
+## Design test with simulated players (2026-12-23)
+
+Six AI personas each saw stills of all three directions (every order once; 9 cells rotated so each
+design got each cell twice). Simulated opinions, one underlying model: useful for finding confusion,
+not evidence about real people. Canvas: https://claude.ai/artifact/AHd6Y1MHqVhsautLLipaPC
+
+| | Moth | Light table | Flower field |
+|---|---|---|---|
+| Ranked first | 1 of 6 | 4 of 6 | 1 of 6 |
+| Right answers | 15/18 | 14/18 | 17/18 |
+| Clear (1-5) | 3.7 | 4.7 | 3.3 |
+| Easy (1-5) | 2.5 | 4.2 | 3.0 |
+| Fun (1-5) | 3.5 | 2.8 | 3.3 |
+| Would play again (1-5) | 3.2 | 3.0 | 2.7 |
+| Confidence in picks (1-5) | 2.9 | 4.1 | 3.3 |
+
+Raised repeatedly: candidate thumbnails too small; short petals hide behind the centre; nothing says
+what a petal is; judging mirrored lengths is hard. On the light table both misses per player were
+the same two cells (IN08A047, IN07B006), picked with the overlay in view.
