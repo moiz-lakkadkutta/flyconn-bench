@@ -22,6 +22,7 @@ from flyconn_bench.rounds import (
     simple,
     write_game,
 )
+from flyconn_bench.rush import placed, wing_difference
 from flyconn_bench.swaps import is_suspect, strength, swap_margin
 
 N_TYPES = 30
@@ -168,3 +169,19 @@ def test_strength_needs_a_gain_in_one_direction() -> None:
     }
     assert strength(r) == "close call"
     assert strength({**r, "check2_outputs_swapped": 0.70}) == "clearer"
+
+
+def test_wing_difference_is_a_share() -> None:
+    a, b = [1.0] * 8, [0.0] * 8
+    assert wing_difference(a, a) == 0
+    assert wing_difference(a, b) == pytest.approx(wing_difference(b, a))
+    assert 0.8 < wing_difference(a, b) < 1
+
+
+def test_feather_places_ignore_which_way_round() -> None:
+    rng = np.random.default_rng(3)
+    f = {k: rng.random(8).tolist() for k in ("xl", "xr", "yl", "yr")}
+    swapped = {**f, "xr": f["yr"], "yr": f["xr"]}
+    a, b = placed(f), placed(swapped)
+    assert a["xl"] == b["xl"] and a["xr"] == b["yr"]
+    assert sorted(a["xl"]) == sorted(f["xl"])
