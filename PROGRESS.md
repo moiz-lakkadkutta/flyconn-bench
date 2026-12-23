@@ -16,7 +16,8 @@ Read `PLAN.md` for scope. Newest entry first.
   published type for 96.4 %. Labels may be partly based on wiring, so this can be inflated.
 - UI rebuilt as a folding moth (owner's pick after a design canvas and a simulated-player test; see the
   design page). Fonts Marcellus and Mulish are embedded (`fonts.css`, SIL OFL 1.1).
-- Next: hub playtest and the owner's Gate A answer. Then the ambiguous-match table, review, and Gate B.
+- Playtest findings fixed (`docs/playtests/`, summary in the design page); all 30 cells replayed.
+- Next: the owner's Gate A answer. Then the ambiguous-match table, review, and Gate B.
 
 ## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)
 

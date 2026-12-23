@@ -22,7 +22,8 @@ CLEAR = 0.02
 CATCH_ALL = re.compile(r"unclear|xx|,|^$", re.IGNORECASE)
 """Labels that are not one cell type: placeholders such as SNppxx, and lists of names."""
 EASY = 3
-FAIR_MISSES = 2 / 3
+MARGIN = 0.1
+"""Feather lengths by which the recorded type must beat every other suspect."""
 
 
 def testable(matches: pd.DataFrame) -> pd.DataFrame:
@@ -77,6 +78,8 @@ class RoundBuilder:
             order = np.argsort(-x_open[lo:hi], kind="stable")[:n] + lo
             return [int(c) for c in order if x_open[c] > 0]
 
+        # A feather no suspect has cannot tell them apart.
+        x_open = np.where(np.max([s for s, _ in suspects], axis=0) >= 0.0001, x_open, 0.0)
         out, inn = top(0, self.width, 3), top(self.width, 2 * self.width, 3)
         pool = [c for c in np.flatnonzero(x_open >= RARE_SHARE).tolist() if c not in {*out, *inn}]
         rare = sorted(pool, key=lambda c: (self.common[c], -x_open[c]))[:2]
@@ -96,13 +99,28 @@ class RoundBuilder:
         }
 
 
-def evidence(r: dict[str, Any], other: int) -> tuple[bool, bool]:
-    """(any clue, the partner clues together) sit closer to the recorded type than ``other``."""
-    a = r["label"]
-    edge = [abs(c["x"] - c["s"][other]) - abs(c["x"] - c["s"][a]) for c in r["clues"]]
-    x, s = r["size"]["x"], r["size"]["s"]
-    size = abs(np.log(x / s[other])) - abs(np.log(x / s[a])) > 0.2
-    return bool(size or max(edge) > CLEAR), sum(edge) > CLEAR
+def fit(r: dict[str, Any], n: int | None = None) -> list[float]:
+    """How far each suspect is from the mystery cell, as drawn: summed differences in feather
+    length over the first ``n`` clues, each feather scaled to the biggest share among the five."""
+    return [
+        sum(abs(c["x"] - c["s"][j]) / max(c["x"], *c["s"]) for c in r["clues"][:n])
+        for j in range(len(r["lineup"]))
+    ]
+
+
+def fair(r: dict[str, Any]) -> bool:
+    """With every feather open, the recorded type is clearly the closest suspect."""
+    d = fit(r)
+    own = d.pop(r["label"])
+    return own + MARGIN < min(d)
+
+
+def good_opener(r: dict[str, Any]) -> bool:
+    """On the free clue all four shapes are visible, clearly differ, and the twin is closest."""
+    c, d = r["clues"][0], fit(r, 1)
+    drawn = [v / max(c["x"], *c["s"]) for v in c["s"]]
+    own = d.pop(r["label"])
+    return min(drawn) >= 0.1 and max(drawn) - min(drawn) >= 0.4 and own + MARGIN < min(d)
 
 
 def first_clue_settles(r: dict[str, Any]) -> bool:
@@ -118,20 +136,19 @@ def build_rounds(
 ) -> dict[str, Any]:
     """Half computer hits, half misses; at most one neuron per type, in random order.
 
-    Hits: all but EASY need more than the free clue. Misses: every one has some clue that
-    favours the recorded type, and in FAIR_MISSES of them the partner clues do so together.
+    Every round is ``fair``. In EASY of the hits the free clue alone is a clear giveaway.
     """
     side = {"left": "right", "right": "left"}[matcher.reference_side]
     t = testable(matches)
     t = cast("pd.DataFrame", t[t["side"] == side])
-    hit = t["best_type"] == t["cell_type"]
+    hit = (t["best_type"] == t["cell_type"]).to_numpy(dtype=float)
+    per_type = np.bincount(pd.factorize(t["cell_type"])[0], hit)
+    per_type = per_type / np.bincount(pd.factorize(t["cell_type"])[0])
     rng = np.random.default_rng(seed)
     builder = RoundBuilder(matcher)
     one = t.sample(frac=1.0, random_state=seed).drop_duplicates(subset=["cell_type"])
-    want = {"easy": min(EASY, n // 2), "hard": 0, "fair": 0, "open": 0}
-    want["hard"] = n - n // 2 - want["easy"]
-    want["fair"] = round(n // 2 * FAIR_MISSES)
-    want["open"] = n // 2 - want["fair"]
+    want = {"easy": min(EASY, n // 2), "miss": n // 2}
+    want["hard"] = n - sum(want.values())
     got: dict[str, list[dict[str, Any]]] = {k: [] for k in want}
     records: list[dict[str, Any]] = one.to_dict("records")  # pyright: ignore[reportAssignmentType]
     for row in records:
@@ -143,26 +160,23 @@ def build_rounds(
         # A miss must not be caused only by blanking the cell's own type as a partner.
         if label != best and row["best_type_unblanked"] == label:
             continue
-        kinds = ("easy", "hard") if label == best else ("fair", "open")
+        kinds = ("easy", "hard") if label == best else ("miss",)
         if all(len(got[k]) == want[k] for k in kinds):
             continue
         r = builder.describe(row, rng)
         if len(r["lineup"]) < 4 or len(r["clues"]) < 6:
             continue
-        if label == best:
-            kind = "easy" if first_clue_settles(r) else "hard"
-        else:
-            some, together = evidence(r, r["computer"])
-            if not some:
-                continue
-            kind = "fair" if together else "open"
+        if not fair(r):
+            continue
+        kind = "miss" if label != best else "easy" if first_clue_settles(r) else "hard"
         if len(got[kind]) < want[kind]:
-            got[kind].append({"kind": kind, **r})
+            got[kind].append({"kind": kind, "opener": good_opener(r), **r})
     return {
         "dataset": "malecns@1.0",
         "seed": seed,
         "tested": len(t),
         "agree": int(np.count_nonzero(hit)),
+        "agree_per_type": round(float(per_type.mean()), 4),
         "types": len(matcher.atlas.labels),
         "min_synapses": MIN_SYNAPSES,
         "counts": {k: len(v) for k, v in got.items()},

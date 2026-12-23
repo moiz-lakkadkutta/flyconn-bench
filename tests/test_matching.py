@@ -12,7 +12,14 @@ from flyconn.compare.scoring import score
 from flyconn.graph.matrix import ConnectivityMatrix
 
 from flyconn_bench.matching import SideMatcher
-from flyconn_bench.rounds import build_rounds, evidence, first_clue_settles, write_game
+from flyconn_bench.rounds import (
+    build_rounds,
+    fair,
+    first_clue_settles,
+    fit,
+    good_opener,
+    write_game,
+)
 
 N_TYPES = 30
 
@@ -68,6 +75,8 @@ def test_rounds_describe_the_data(matcher: SideMatcher, tmp_path: Path) -> None:
         assert meta["side"][row] == "right"
         assert not {c["partner"] for c in r["clues"]} & set(r["lineup"])
         assert (r["kind"] in {"easy", "hard"}) == (r["label"] == r["computer"])
+        assert fair(r)
+        assert all(max(c["s"]) > 0 for c in r["clues"])
         for c in r["clues"]:  # recompute each mystery-cell share from the raw matrix
             weights = w.weights[row] if c["way"] == "out" else w.weights[:, row].T
             v = np.asarray(weights.toarray(), dtype=float).ravel()
@@ -79,13 +88,18 @@ def test_rounds_describe_the_data(matcher: SideMatcher, tmp_path: Path) -> None:
     assert json.loads(page.removeprefix("<script>const D=").removesuffix(";</script>")) == d
 
 
-def test_evidence_and_first_clue() -> None:
+def test_fit_fair_and_opener() -> None:
     r = {
         "label": 0,
+        "lineup": ["a", "b", "c", "d"],
         "clues": [{"x": 0.5, "s": [0.4, 0.45, 0.0, 0.0]}, {"x": 0.3, "s": [0.3, 0.1, 0.3, 0.3]}],
-        "size": {"x": 100, "s": [100, 100, 100, 100]},
     }
-    assert evidence(r, 1) == (True, True)
+    assert fit(r) == pytest.approx([0.2, 0.1 + 2 / 3, 1.0, 1.0])
+    assert fit(r, 1) == pytest.approx([0.2, 0.1, 1.0, 1.0])
+    assert fair(r)
     assert not first_clue_settles(r)
-    r["clues"] = [{"x": 0.5, "s": [0.4, 0.5, 0.0, 0.0]}]
-    assert evidence(r, 1) == (False, False)
+    assert not good_opener(r)  # two of the shapes are empty
+    r["clues"][0]["s"] = [0.5, 0.3, 0.2, 0.1]
+    assert good_opener(r)
+    r["clues"] = [{"x": 0.5, "s": [0.48, 0.5, 0.0, 0.0]}]
+    assert not fair(r)

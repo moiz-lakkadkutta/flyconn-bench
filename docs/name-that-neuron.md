@@ -21,9 +21,9 @@ their own label, with the partners that say so. Each row is a question for a hum
 - "Right" means "agrees with the published label". Labels and left/right pairs may themselves have
   been assigned partly from wiring, so agreement can be inflated, and a miss can be a label problem.
 - Rounds are chosen: half are computer misses (far more than its real miss rate). The page says so.
-- Rounds are filtered for play: a miss needs a clue favouring the recorded answer (in 10 of 15, the
-  partner clues together), and 12 of 15 hits need more than the free clue. This tilts the game towards
-  the player, so beating the computer here is not evidence that people type cells better.
+- Rounds are filtered for play: with all feathers open the published twin is always the closest fit as
+  drawn (by at least 0.1 feather lengths), and feathers none of the four has are dropped. This tilts the
+  game towards the player, so beating the computer here is not evidence that people type cells better.
 - Experts know the names, so names are hidden by default and partners get nicknames.
 - Every score is shown as arithmetic. The classifier's similarity is given as a rank, never a bare number.
 - MaleCNS v1.0 only (CC BY 4.0). No FlyWire data; flyconn's published accuracy against FlyWire is a
@@ -54,3 +54,11 @@ profile whatever their length, because on the light table wider long petals exag
 IN07B006 at five clues the twin's mismatch is 2.75 against 3.22 for the player's pick by length, but
 3.15 against 3.19 by area. IN08A047 is a real near-tie at five clues (2.40 against 2.41) and stays hard.
 (Mismatch: summed length differences, each feather scaled to the biggest of the five.)
+
+## Playtest of the moth (2026-12-23)
+
+Three simulated players; reports in `docs/playtests/`. Fixed: repeated presses no longer skip the reveal
+or buy extra clues; the reveal's cards are locked and uncovered on phones; three unfair rounds (CB4156,
+IN14A044, DNge014) are gone because every round must now be fair; shares, small rings and the free
+feather are described correctly; choices are shuffled each time; the first cell has clearly different
+shapes; cards and moth have text alternatives. Not built: anything against repetition by game 2.
