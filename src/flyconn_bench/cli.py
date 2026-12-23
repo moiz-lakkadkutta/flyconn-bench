@@ -5,15 +5,37 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
+import pandas as pd
 import typer
 from flyconn.data.store import Store
 
 from flyconn_bench.export import export_store
+from flyconn_bench.matching import SideMatcher, load_matrix, match_all
+from flyconn_bench.rounds import build_rounds, write_game
 from flyconn_bench.slices import parse_slice
 from flyconn_bench.upload import plan_upload
 from flyconn_bench.verify import verify_export
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
+
+
+@app.command()
+def game(
+    folder: Annotated[Path, typer.Argument(help="Game folder holding template.html")] = Path(
+        "games/name-that-neuron"
+    ),
+    ref: Annotated[str, typer.Option(help="Dataset reference")] = "malecns@1.0",
+    matches: Annotated[
+        Path, typer.Option(help="Saved matches; computed (minutes) if missing")
+    ] = Path("exports/matches-malecns-1.0.parquet"),
+    workers: Annotated[int, typer.Option(help="Processes for matching")] = 6,
+) -> None:
+    """Build Name That Neuron: match both sides of the brain, pick rounds, write index.html."""
+    if not matches.exists():
+        matches.parent.mkdir(parents=True, exist_ok=True)
+        match_all(ref, workers).to_parquet(matches)
+    data = build_rounds(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
+    typer.echo(f"wrote {write_game(data, folder)} with {len(data['rounds'])} rounds")
 
 
 @app.command()

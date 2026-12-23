@@ -2,6 +2,20 @@
 
 Read `PLAN.md` for scope. Newest entry first.
 
+## 2026-12-23: Name That Neuron, rough playable version (branch `feat/name-that-neuron`, local only)
+
+- Card fix: the MaleCNS card called every transmitter label a prediction. 85,484 of 166,700 neurons
+  have `nt_known`, and `nt_pred` (the source's consensus) repeats it there. The image classifier's own
+  per-neuron call matches the known label for 88.6 % of them. `exports/` still holds the old card:
+  re-export before any upload.
+- `matching.py`: flyconn's partner-profile classifier, left against right inside MaleCNS, for all
+  146,801 typed cells with a counterpart type. Same answers as flyconn (test, and 1,324 real cells).
+- `rounds.py`, `flyconn-bench game`: picks 30 rounds and writes `games/name-that-neuron/index.html`
+  (self-contained, no FlyWire data). Design: `docs/name-that-neuron.md`.
+- On the 59,185 right-side cells with >= 300 counted synapses the classifier agrees with the
+  published type for 96.4 %. Labels may be partly based on wiring, so this can be inflated.
+- Waiting at Gate A: the owner plays it. Then the ambiguous-match table, review, and Gate B.
+
 ## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)
 
 - Pin moved to `flyconn>=0.5.1,<0.6` (0.5.1: BANC v888 metadata re-pin).
@@ -12,7 +26,7 @@ Read `PLAN.md` for scope. Newest entry first.
 - Exports re-made; row counts identical to 2026-10-24. `flyconn-bench upload` dry run now says
   **ready** for both (nothing uploaded). `nt_p_*` still empty (level `weights`); including
   nt_probs is still open.
-- PR #1 not merged yet: the merge needs the owner's go-ahead in this session. GitHub Actions still
+- Correction (2026-12-23): PR #1 was already merged on 2026-11-28. GitHub Actions still
   never runs in this repo; the gate is `scripts/check.sh` plus `act` locally.
 
 ## 2026-10-25: upload gate, dry run only (branch `m1-upload-gate`, PR into `main`)

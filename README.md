@@ -89,3 +89,15 @@ peak memory is `/usr/bin/time -l` maximum resident set size.
 ## Licence
 
 Code: Apache-2.0. Data in exports keep their creators' licences (stated on each card).
+
+## Name That Neuron
+
+A game built on the same data: which left-side cell type matches this right-side neuron? Open
+`games/name-that-neuron/index.html`. To rebuild it (edit `template.html`, never `index.html`):
+
+```bash
+FLYCONN_CACHE=/path/to/cache uv run flyconn-bench game
+```
+
+The first run matches every typed neuron across the two sides (minutes) and saves the result under
+`exports/`; later runs take seconds.

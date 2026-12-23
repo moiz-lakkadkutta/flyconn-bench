@@ -1,0 +1,91 @@
+"""Left/right matching and game rounds on a small synthetic brain."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from flyconn.compare.scoring import score
+from flyconn.graph.matrix import ConnectivityMatrix
+
+from flyconn_bench.matching import SideMatcher
+from flyconn_bench.rounds import build_rounds, evidence, first_clue_settles, write_game
+
+N_TYPES = 30
+
+
+@pytest.fixture(scope="module")
+def matcher() -> SideMatcher:
+    """30 types x 2 sides x 2 cells with type-specific, noisy wiring; T0 is mislabelled as T1."""
+    rng = np.random.default_rng(3)
+    types = np.repeat([f"T{i:02d}" for i in range(N_TYPES)], 4)
+    side = np.tile(["left", "left", "right", "right"], N_TYPES)
+    ids = np.arange(1, len(types) + 1)
+    pref = rng.gamma(0.3, 1.0, (N_TYPES, N_TYPES)) * 40
+    code = np.repeat(np.arange(N_TYPES), 4)
+    w = rng.poisson(pref[np.ix_(code, code)] * rng.uniform(0.6, 1.4, (len(ids), len(ids))))
+    np.fill_diagonal(w, 0)
+    pre, post = np.nonzero(w >= 5)
+    neurons = pd.DataFrame(
+        {"neuron_id": ids, "cell_type": types, "side": side, "nt_pred": "acetylcholine"}
+    )
+    # Swap the names of two types on the right only: a labelling error to be found.
+    right = neurons["side"] == "right"
+    swap = {"T00": "T01", "T01": "T00"}
+    neurons.loc[right, "cell_type"] = neurons.loc[right, "cell_type"].replace(swap)
+    edges = pd.DataFrame({"pre": ids[pre], "post": ids[post], "weight": w[pre, post]})
+    return SideMatcher.build(ConnectivityMatrix.from_frames(neurons, edges), "left")
+
+
+def test_shortlist_gives_flyconns_answer(matcher: SideMatcher) -> None:
+    for t, rows in matcher.queries.items():
+        fast = matcher.match_type(t, shortlist=8)
+        slow = score(matcher.atlas.masked((t,)), matcher.counts.rows(rows).profiles(mask=(t,)))
+        assert fast["best_type"].tolist() == slow.top1.tolist()
+        np.testing.assert_allclose(fast["best_similarity"], slow.s1)
+
+
+def test_swapped_labels_are_found(matcher: SideMatcher) -> None:
+    assert set(matcher.match_type("T00")["best_type"]) == {"T01"}
+    assert set(matcher.match_type("T01")["best_type"]) == {"T00"}
+    assert (matcher.match_type("T00")["label_rank"] > 1).all()
+    assert (matcher.match_type("T05")["label_rank"] == 1).all()
+
+
+def test_rounds_describe_the_data(matcher: SideMatcher, tmp_path: Path) -> None:
+    matches = pd.concat([matcher.match_type(t) for t in matcher.queries], ignore_index=True)
+    d = build_rounds(matcher, matches, n=10)
+    assert d["rounds"]
+    meta = matcher.matrix.meta.reset_index(drop=True)
+    w = matcher.matrix
+    for r in d["rounds"]:
+        assert len(set(r["lineup"])) == 4
+        row = int(w.index_of(np.array([r["neuron_id"]]))[0])
+        assert meta["cell_type"][row] == r["lineup"][r["label"]]
+        assert meta["side"][row] == "right"
+        assert not {c["partner"] for c in r["clues"]} & set(r["lineup"])
+        assert (r["kind"] in {"easy", "hard"}) == (r["label"] == r["computer"])
+        for c in r["clues"]:  # recompute each mystery-cell share from the raw matrix
+            weights = w.weights[row] if c["way"] == "out" else w.weights[:, row].T
+            v = np.asarray(weights.toarray(), dtype=float).ravel()
+            share = v[(meta["cell_type"] == c["partner"]).to_numpy()].sum() / v.sum()
+            assert c["x"] == pytest.approx(share, abs=1e-4)
+    assert d == build_rounds(matcher, matches, n=10)  # same seed, same game
+    (tmp_path / "template.html").write_text("<script>const D=/*DATA*/;</script>")
+    page = write_game(d, tmp_path).read_text()
+    assert json.loads(page.removeprefix("<script>const D=").removesuffix(";</script>")) == d
+
+
+def test_evidence_and_first_clue() -> None:
+    r = {
+        "label": 0,
+        "clues": [{"x": 0.5, "s": [0.4, 0.45, 0.0, 0.0]}, {"x": 0.3, "s": [0.3, 0.1, 0.3, 0.3]}],
+        "size": {"x": 100, "s": [100, 100, 100, 100]},
+    }
+    assert evidence(r, 1) == (True, True)
+    assert not first_clue_settles(r)
+    r["clues"] = [{"x": 0.5, "s": [0.4, 0.5, 0.0, 0.0]}]
+    assert evidence(r, 1) == (False, False)
