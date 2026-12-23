@@ -48,7 +48,15 @@ drawn after seeing these numbers. Both checks use the same wiring, so they are n
 matches to the female fly map gives both types the same label. So that match does not separate them, and the
 difference between the two types may itself be uncertain. Then "swapped" would be the wrong question.
 
-**What it cannot say.** Wiring only: no cell shapes were looked at. It cannot tell which side is wrong, or rule
+**Shape check** (done by another session, 2026-12-23, scored blind against 149 control pairs; I read the note and did not
+rerun it). Comparing the cells' skeletons, shape leans to a swap in three pairs, all "moderate": SMP002/SMP004,
+SMP555/SMP556 and SMP538/SMP599. The last is fragile: it rests on a few branches, and it is a close call in wiring. The
+other four are "cannot tell", including CB1287/MBON34, which has the largest wiring signal. No pair is backed as published.
+The verdicts are in the `shape` column. They are not proof: the same rule called a swap in 2 of 49 hard controls assumed
+to be named correctly, shape and wiring are linked (cells that branch in the same place meet the same partners), and
+"cannot tell" does not clear a pair. Best two to show an expert first: SMP002/SMP004 and SMP555/SMP556.
+
+**What it cannot say.** The seven were found by wiring only. Neither check can tell which side is wrong, or rule
 out that the two sides of this fly truly differ. The names may rest on something wiring does not show.
 v1.0 is the newest version on the project site today; whether the authors already know is unchecked.
 
@@ -81,5 +89,5 @@ random, not that people can do it. The two-minute length is an estimate.
 **Would I play a second time? Once, yes; a third time, no.** Finding the odd pairs is easy. Deciding whether to keep
 the swap is the good part, and "nobody planted this one" gives it weight. But the second game uses up the real cases.
 
-**If it goes on:** first look at the 14 cells' shapes in the public viewer. If the swaps hold, report them to the
-map's authors (the owner decides). That is worth more than more levels.
+**If it goes on:** an expert should look at SMP002/SMP004 and SMP555/SMP556. Whether to report them to the map's
+authors is the owner's decision. That is worth more than more levels.

@@ -8,6 +8,7 @@ Y-right resembles X-left. Wiring only: a flag is a question for a person, not a 
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, cast
 
@@ -58,6 +59,7 @@ class SwapFinder:
             if s == "right" and (k, "left") in self.rows and not CATCH_ALL.search(k)
         )
 
+    @lru_cache(maxsize=4)  # noqa: B019 - one finder per run
     def profiles(self, x: str, y: str) -> list[np.ndarray]:
         """Shares of outputs then inputs per partner type, for x-left, x-right, y-left, y-right."""
         keys = [(x, "left"), (x, "right"), (y, "left"), (y, "right")]
@@ -102,14 +104,26 @@ class SwapFinder:
             r[k] = int(self.rows[(name, side)]["neuron_id"])
         return r
 
-    def feathers(self, x: str, y: str) -> dict[str, Any]:
-        """The partners on which x and y differ most, counting both sides equally, so the choice
-        does not depend on which way round the names are."""
+    @lru_cache(maxsize=4)  # noqa: B019 - one finder per run
+    def _orders(self, x: str, y: str) -> tuple[list[int], list[int]]:
+        """Partner columns by how much they separate the pair, and by total size."""
         p = self.profiles(x, y)
         gap = np.abs(p[0] - p[2]) + np.abs(p[1] - p[3]) + np.abs(p[0] - p[3]) + np.abs(p[1] - p[2])
-        gap[self.unnamed] = 0.0
-        top = sorted(int(i) for i in np.argsort(-gap, kind="stable")[:N_FEATHERS])
-        big = np.max([v[top] for v in p], axis=0)
+        size = np.sum(p, axis=0)
+        gap[self.unnamed] = size[self.unnamed] = 0.0
+        orders = [np.argsort(-v, kind="stable") for v in (gap, size)]
+        return orders[0].tolist()[: 2 * N_FEATHERS], orders[1].tolist()[: 2 * N_FEATHERS]
+
+    def feathers(self, x: str, y: str, telling: int = N_FEATHERS) -> dict[str, Any]:
+        """The partners on which x and y differ most, counting both sides equally, so the choice
+        does not depend on which way round the names are. With ``telling`` below eight, the rest
+        are the largest remaining partners, which look-alikes tend to share."""
+        p = self.profiles(x, y)
+        by_gap, by_size = self._orders(x, y)
+        first = by_gap[:telling]
+        rest = [i for i in by_size if i not in first][: N_FEATHERS - telling]
+        top = sorted(int(i) for i in [*first, *rest])
+        big = np.maximum(np.max([v[top] for v in p], axis=0), 1e-12)
         d = [np.round(v[top] / big, 3).tolist() for v in p]
         names = [("to " if i < self.width else "from ") + self.vocab[i % self.width] for i in top]
         return {"x": x, "y": y, "partners": names, "xl": d[0], "xr": d[1], "yl": d[2], "yr": d[3]}
@@ -221,6 +235,11 @@ def build_next(
 def write_next(data: dict[str, Any], table: pd.DataFrame, folder: Path) -> Path:
     """Write next.html from template-next.html, and the suspects as CSV."""
     (folder / "data").mkdir(exist_ok=True)
+    # Verdicts from a separate look at the cells' skeletons, entered by hand; not recomputed here.
+    shapes = folder / "data" / "swap-shapes.csv"
+    if shapes.exists():
+        table = table.merge(pd.read_csv(shapes), on=["x", "y"], how="left")
+        table["shape"] = table["shape"].fillna("not checked")
     table.to_csv(folder / "data" / "suspected-swaps.csv", index=False)
     page = (folder / "template-next.html").read_text()
     fonts = folder / "fonts.css"
