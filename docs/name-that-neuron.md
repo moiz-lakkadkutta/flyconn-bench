@@ -1,5 +1,7 @@
 # Name That Neuron: one-page design
 
+> Removed on 2026-12-23: the moth quiz. The game is now Catch the fakes ([design](name-that-neuron-rush.md)). Kept as a record.
+
 **Hook.** One brain cell from the right side of a fly. Four suspects from the left side. One is its twin.
 
 **What the player does.** The mystery cell is the right half of a moth: one feather per partner type,

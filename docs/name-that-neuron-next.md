@@ -1,5 +1,7 @@
 # Name That Neuron: what next?
 
+> Removed on 2026-12-23: the "Mixed-up twins" page (`next.html`). The game is now Catch the fakes ([design](name-that-neuron-rush.md)). Kept as a record; the list of suspected swaps below is still current.
+
 2026-12-23. The owner played it and said it was boring, and asked for "more usefull or fun or both".
 
 ## Why it is boring

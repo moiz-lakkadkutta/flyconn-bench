@@ -2,7 +2,15 @@
 
 Read `PLAN.md` for scope. Newest entry first.
 
-## 2026-12-23: Name That Neuron, rough playable version (branch `feat/name-that-neuron`, local only)
+## 2026-12-23: Catch the fakes is now the game (branch `feat/name-that-neuron`)
+
+- The owner chose to keep Catch the fakes. It is now `index.html`, built by `flyconn-bench game`.
+- The moth quiz and "Mixed-up twins", with `rounds.py`, their templates and data, are removed. Git history has them (a00a881).
+- `flyconn-bench swaps` now only writes the table. Page and table are byte-identical to the previous build.
+
+## 2026-12-23: Name That Neuron, rough playable version (branch `feat/name-that-neuron`)
+
+The pages described here were removed later the same day; see above.
 
 - Card fix: the MaleCNS card called every transmitter label a prediction. 85,484 of 166,700 neurons
   have `nt_known`, and `nt_pred` (the source's consensus) repeats it there. The image classifier's own

@@ -1,7 +1,7 @@
-# Catch the fakes (rush.html)
+# Catch the fakes
 
 2026-12-23. Built after the owner said of `next.html`: "nice for someone who knows what is going on, for a game ther ahs
-to be reward, thrill". The other two pages are unchanged. Build it with `flyconn-bench rush`.
+to be reward, thrill". It began as `rush.html` and is now `index.html`; the two older pages are gone. Build it with `flyconn-bench game`.
 
 **The game.** Butterflies fly up. Matching wings are real, two different wings are a fake. Tap the fake before it
 escapes. 60 seconds, three lives. Tapping a real one or losing a fake costs a life. Catching late pays double or triple,

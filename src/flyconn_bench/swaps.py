@@ -7,7 +7,7 @@ Y-right resembles X-left. Wiring only: a flag is a question for a person, not a 
 
 from __future__ import annotations
 
-import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, cast
@@ -17,13 +17,21 @@ import numpy as np
 import pandas as pd
 
 from flyconn_bench.matching import SideMatcher
-from flyconn_bench.rounds import CATCH_ALL, testable
 
 MIN_MARGIN = 0.05
 MIN_SUPPORT = 0.99
 N_FEATHERS = 8
 BOOTSTRAPS = 1000
 CLEAR_GAIN = 0.03
+MIN_SYNAPSES = 300
+CATCH_ALL = re.compile(r"unclear|xx|,|^$", re.IGNORECASE)
+"""Labels that are not one cell type: placeholders such as SNppxx, and lists of names."""
+
+
+def testable(matches: pd.DataFrame) -> pd.DataFrame:
+    """Neurons with enough wiring to judge: named partners and at least MIN_SYNAPSES."""
+    keep = matches["has_partners"] & (matches["synapses"] >= MIN_SYNAPSES)
+    return cast("pd.DataFrame", matches[keep])
 
 
 def cosine(a: np.ndarray, b: np.ndarray) -> float:
@@ -182,68 +190,31 @@ def strength(r: dict[str, Any]) -> str:
     return "clearer" if max(gains) >= CLEAR_GAIN else "close call"
 
 
-def build_next(
-    finder: SwapFinder, edges: Path, neurons: Path, seed: int = 20261223
-) -> tuple[dict[str, Any], pd.DataFrame]:
-    """Data for next.html, and the table of every suspected swap.
+def find_swaps(finder: SwapFinder, edges: Path, neurons: Path) -> tuple[int, pd.DataFrame]:
+    """How many pairs were judged, and the table of every suspected swap.
 
-    ``clean``: names clearly right and halves alike; the page mixes these up itself for practice.
-    ``odd``: names right although the halves look unlike, so a player can be wrong.
-    ``suspects``: flagged by ``is_suspect``, "clearer" in the second check, and visible, so
-    swapping makes both shapes more even.
+    ``visible``: swapping makes the two eight-partner drawings clearly more even.
     """
-    rng = np.random.default_rng(seed)
     judged = [finder.judge(x, y) for x, y in finder.neighbours()]
-    clean, odd, suspects = [], [], []
-    for i in rng.permutation(len(judged)).tolist():
-        r = judged[i]
+    suspects = [r for r in judged if is_suspect(r)]
+    for r in suspects:
         f = finder.feathers(r["x"], r["y"])
         now = [lopsided(f["xl"], f["xr"]), lopsided(f["yl"], f["yr"])]
         then = [lopsided(f["xl"], f["yr"]), lopsided(f["yl"], f["xr"])]
-        if is_suspect(r):
-            r.update(second_check(edges, neurons, r))
-            r["strength"] = strength(r)
-            r["visible"] = float(np.mean(now) - np.mean(then)) > MIN_MARGIN
-            if r["visible"] and r["strength"] == "clearer":
-                ids = {k: r[k] for k in ("x_left", "x_right", "y_left", "y_right")}
-                fits = {k: round(r[k], 3) for k in ("as_published", "swapped")}
-                suspects.append({**f, **ids, **fits})
-        elif len(clean) < 40 and r["margin"] < -0.8 and max(now) < 0.13 and min(then) > 0.55:
-            clean.append(f)
-        elif len(odd) < 6 and r["margin"] < -0.1 and min(now) > 0.2 and np.mean(now) < 0.45:
-            if np.mean(then) > np.mean(now) + 0.12:
-                ids = {k: r[k] for k in ("x_left", "x_right", "y_left", "y_right")}
-                fits = {k: round(r[k], 3) for k in ("as_published", "swapped")}
-                odd.append({**f, **ids, **fits})
-    margins = np.array([r["margin"] for r in judged])
-    table = pd.DataFrame([r for r in judged if is_suspect(r)]).sort_values(
-        "margin", ascending=False
-    )
-    data = {
-        "dataset": "malecns@1.0",
-        "pairs": len(judged),
-        "flagged": len(table),
-        "close": table["strength"].tolist().count("close call"),
-        "detectable": round(float(np.mean(margins < -MIN_MARGIN)), 3),
-        "clean": clean,
-        "odd": odd,
-        "suspects": suspects,
-    }
-    return data, table.round(4)
+        r.update(second_check(edges, neurons, r))
+        r["strength"] = strength(r)
+        r["visible"] = float(np.mean(now) - np.mean(then)) > MIN_MARGIN
+    table = pd.DataFrame(suspects).sort_values("margin", ascending=False)
+    return len(judged), table.round(4)
 
 
-def write_next(data: dict[str, Any], table: pd.DataFrame, folder: Path) -> Path:
-    """Write next.html from template-next.html, and the suspects as CSV."""
-    (folder / "data").mkdir(exist_ok=True)
+def write_swaps(table: pd.DataFrame, folder: Path) -> Path:
+    """Save the suspects as CSV."""
     # Verdicts from a separate look at the cells' skeletons, entered by hand; not recomputed here.
-    shapes = folder / "data" / "swap-shapes.csv"
+    shapes = folder / "swap-shapes.csv"
     if shapes.exists():
         table = table.merge(pd.read_csv(shapes), on=["x", "y"], how="left")
         table["shape"] = table["shape"].fillna("not checked")
-    table.to_csv(folder / "data" / "suspected-swaps.csv", index=False)
-    page = (folder / "template-next.html").read_text()
-    fonts = folder / "fonts.css"
-    page = page.replace("/*FONTS*/", fonts.read_text() if fonts.exists() else "")
-    out = folder / "next.html"
-    out.write_text(page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
+    out = folder / "suspected-swaps.csv"
+    table.to_csv(out, index=False)
     return out

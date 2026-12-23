@@ -3,345 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Name That Neuron</title>
+<title>Catch the fakes</title>
 <style>
-/*FONTS*/
-#intro{max-width:96ch}
-.aside.hint{left:23%;width:23%;text-align:center}
-:root{--dusk:#2a2c60;--wing:#bce8c6;--hind:#f6b884;--vein:#7a2448;--pale:#f1f5e6;--extra:#ff7fb0;--rule:#6a6ea8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--dusk);color:var(--pale);font:500 17px/1.45 Mulish,"Avenir Next",sans-serif}
-main{max-width:1240px;margin:auto;padding:20px 32px 48px}
-h1,h2,.verdict{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(32px,4vw,46px)}
-h2{font-size:26px;margin:0 0 8px}
-p{margin:0 0 10px;max-width:64ch}
-button{font:700 17px/1.2 Mulish,"Avenir Next",sans-serif;color:var(--dusk);background:var(--pale);border:0;border-radius:26px;min-height:48px;padding:10px 20px;cursor:pointer}
-button:disabled{background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--rule);cursor:default}
-button.line{background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--pale)}
-:focus-visible{outline:3px solid var(--extra);outline-offset:3px}
-header{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-content:space-between}
-.game{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:12px 36px;align-items:center}
-.stage{position:relative;width:100%;max-width:min(600px,max(420px,100vh - 260px));margin:auto}
-.wing{position:relative}
-.stage svg{display:block;width:100%;overflow:visible}
-.bud{position:absolute;width:44px;height:44px;min-height:0;margin:-22px 0 0 -22px;padding:0;border-radius:50%;background:var(--dusk);color:var(--pale);border:2px dashed var(--pale);font-size:19px}
-.bud:hover{background:var(--pale);color:var(--dusk)}
-.aside{position:absolute;left:0;top:50%;transform:translateY(-50%);width:41%;font-size:17px}
-.aside p{margin:0 0 12px}
-.aside .k{display:flex;gap:10px;align-items:center}
-.aside .k svg{flex:none;width:30px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
-.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:14px 0}
-.card{display:block;border-radius:16px;padding:8px 4px 10px;background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--rule);overflow-wrap:break-word}
-.card:not([aria-disabled]):hover{box-shadow:inset 0 0 0 2px var(--pale)}
-.card[aria-disabled]{cursor:default}
-.card.on{background:#3c3f7e;box-shadow:inset 0 0 0 4px var(--pale)}
-.card svg{display:block;width:100%}
-.card small{display:block;font-size:14px;font-weight:700;color:var(--hind);margin-top:3px}
-.note{font-size:15px;margin:10px 0 0}.note+.cards{margin-top:6px}
-.go{width:100%;font-size:19px;min-height:58px;border-radius:29px}
-.verdict{font-size:36px;margin-bottom:8px}
-#say{min-height:5.2em}
-#say p:last-child{margin-bottom:0}
-details{margin-top:22px}
-summary{cursor:pointer;font-weight:700;padding:12px 0}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;border-top:1px solid var(--rule);text-align:right}
-th:first-child{text-align:left}
-section{border-top:1px solid var(--rule);margin-top:28px;padding-top:24px;columns:2 340px;column-gap:56px}
-section>div{break-inside:avoid;margin-bottom:18px}
-a{color:var(--wing)}
-.end{max-width:640px;margin:32px auto}
-.end li{margin:6px 0}
+:root{--leaf:#14513f;--deep:#0d3b2e;--lit:#1f6a50;--cream:#fff4dc;--gold:#ffc62e;--ember:#ff8264}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--leaf);color:var(--cream);font:600 18px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+#field{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--lit),var(--leaf) 30%,var(--deep))}
+#field:focus{outline:none}
+#sky{position:absolute;left:0;right:0;top:64px;height:15%;border-bottom:3px dashed rgba(255,244,220,.35)}
+#hud{position:absolute;left:0;right:0;top:0;height:64px;padding:8px 14px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:5;pointer-events:none}
+#score{font-size:34px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+#lives{font-size:24px;letter-spacing:3px}
+#right{text-align:right;padding-right:48px}
+#mult{display:inline-block;font-weight:800;font-size:22px;padding:2px 10px;border-radius:20px;background:var(--cream);color:var(--deep)}
+#bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--ember);transform-origin:left}
+#mute{position:fixed;right:8px;top:8px;width:44px;height:44px;border:0;background:none;z-index:9;cursor:pointer;padding:9px}
+#mute svg{width:26px;height:26px}
+#say{position:absolute;left:16px;right:16px;top:12%;text-align:center;font-size:30px;font-weight:800;line-height:1.2;z-index:4;pointer-events:none;text-wrap:balance}
+.b{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border:0;background:none;padding:0;cursor:pointer;will-change:transform}
+.b svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.b .f{animation:flap .42s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.8)}}
+.b.aim::after,.b:focus-visible::after{content:"";position:absolute;inset:-6px;border:4px solid var(--cream);border-radius:50%}
+.b:focus{outline:none}
+.gone{pointer-events:none}
+.gone .f{animation:none}
+.gone .lw,.gone .rw{transition:transform .5s cubic-bezier(.2,.7,.4,1),opacity .5s}
+.gone.hit .lw{transform:translate(-90px,50px) rotate(-70deg);opacity:0}
+.gone.hit .rw{transform:translate(90px,50px) rotate(70deg);opacity:0}
+.gone.hit .bd{opacity:0}
+.gone.oops svg{animation:oops .5s}
+@keyframes oops{20%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}80%{transform:rotate(-8deg)}}
+.gone.oops{opacity:.55;transition:opacity .4s}
+.ring{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid var(--cream);animation:ring .45s ease-out forwards;pointer-events:none}
+.ring.g{border-color:var(--gold)}
+@keyframes ring{to{transform:scale(4.2);opacity:0}}
+.pop{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:28px;white-space:nowrap;pointer-events:none;z-index:4;text-shadow:0 2px 0 var(--deep),0 0 8px var(--deep);animation:pop .8s ease-out forwards}
+.pop.big{font-size:38px;color:var(--gold)}.pop.bad{color:#ffc3b3}
+@keyframes pop{15%{transform:translate(-50%,-60%) scale(1.25)}100%{transform:translate(-50%,-150%);opacity:0}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#still{position:absolute;inset:150px 0 60px;display:none;grid-template-columns:repeat(var(--c),var(--s));gap:14px;justify-content:center;align-content:center}
+#still .b{position:relative;margin:0;background:rgba(255,244,220,.07);border-radius:18px}
+.calm #still{display:grid}.calm #sky,.calm #bar{display:none}
+.calm .f{animation:none}
+#end{position:fixed;inset:0;overflow:auto;background:var(--leaf);z-index:8;padding:14px 16px 90px;text-align:center}
+#end>div{max-width:520px;margin:auto}
+h1{font-size:64px;line-height:1;margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:800;text-wrap:balance}
+#end p{margin:4px auto 10px;max-width:40ch;text-wrap:pretty}
+.best{font-size:21px;font-weight:800;color:var(--gold)}
+#stage{height:200px;width:100%;display:block;margin:auto;overflow:visible}
+.mem,.ribs,.half,.dot{transition:all 1.4s ease-in-out}
+.ribs{opacity:.25}.dot{opacity:0}
+.cells .mem{opacity:.08}.cells .ribs{opacity:1}.cells .dot{opacity:1}.cells .bd{opacity:0;transition:opacity .6s}
+.cells .half.lw{transform:translateX(-46px)}.cells .half.rw{transform:translateX(46px)}
+.row{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.row svg{width:46px;height:46px}
+.go{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(360px,calc(100% - 32px));min-height:64px;border:0;border-radius:32px;background:var(--cream);color:var(--deep);font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);z-index:2}
+.go:active{transform:translate(-50%,4px);box-shadow:none}
+#end svg{overflow:visible}h1:focus,h2:focus{outline:none}
+.txt{background:none;border:0;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:6px 10px;cursor:pointer}
+.panel{background:var(--deep);border-radius:22px;padding:14px;margin:10px 0}
+.two{display:grid;gap:10px}
+.pick{border:3px solid var(--gold);background:var(--leaf);border-radius:16px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:18px}
+.pick svg{width:112px;height:112px}.pick span{font-weight:800;font-size:22px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+details{text-align:left;margin:8px 0}summary{cursor:pointer;padding:10px 0;text-align:center}
+details p{max-width:62ch!important;font-weight:500}a{color:inherit}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:6px 0 16px}
 [hidden]{display:none!important}
-@media(max-width:1080px){.game{grid-template-columns:minmax(0,1fr)}.panel{max-width:560px;width:100%;margin:auto}#say{min-height:0}}
-@media(max-width:600px){
- main{padding:8px 16px 40px}body{font-size:16px}
- .stage{max-width:285px}#cards svg{height:125px}.tools{position:absolute;left:-8px;bottom:-4px;width:112px;margin:0;gap:6px;justify-content:flex-start}.aside{font-size:14px;line-height:1.3}.aside p{margin-bottom:8px}.aside .k svg{width:22px}
- .cards{gap:8px}.card{padding:4px 2px 8px;border-radius:12px;font-size:13px}.card small{font-size:12px}
- .tools button{font-size:14px;padding:6px 12px;border-radius:14px;min-height:44px;background:var(--dusk)}p{margin-bottom:6px}.cards{margin:8px 0 10px}.verdict{font-size:30px}th,td{padding:7px 5px;font-size:14px}
-}
-#tale{max-width:560px;margin:auto;text-align:center}
-#tale h1{margin-bottom:6px}
-#frame{position:relative;width:100%;max-width:min(440px,100vh - 425px);min-width:230px;margin:auto}
-#pic{display:block;width:100%}
-#tally{margin:0 auto 4px;font-weight:700}
-.bridge #frame{max-width:min(420px,100vh - 520px)}.bridge #line{min-height:4.2em}
-#pic text{font:700 27px Mulish,"Avenir Next",sans-serif;fill:var(--pale);text-anchor:middle}
-#line{font-size:21px;line-height:1.35;min-height:5.4em;margin:8px 0 12px}
-#line:focus,#tally:focus{outline:none}
-#line p{margin:0 auto 8px;max-width:34ch}
-#three{max-width:420px;margin:0 auto 12px}#three .card svg{height:150px}
-#three .card{font-size:19px}
-.quiet{background:none;color:var(--wing);font-size:16px;text-decoration:underline;margin-top:6px}
-#tale details{text-align:left}
-.grow{animation:grow .9s ease-out both}
-#tale .grow{animation-delay:1.1s}
-@keyframes grow{from{transform:scale(.12,1);opacity:0}}
-@media(prefers-reduced-motion:reduce){.grow{animation:none}}
-@media(max-width:600px){#line{font-size:19px}#line p{margin-bottom:6px}#three .card svg{height:130px}.bridge #three .card svg{height:150px}#three .card{padding:4px 1px 6px}}
-@media(max-height:700px){#spots .bud{width:35px;height:35px;margin:-18px 0 0 -18px}.bridge #three .card svg{height:84px}.bridge #line{min-height:2.8em}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.pop{animation:none!important}.ring{display:none}}
 </style>
 </head>
 <body>
-<main>
-<div id="tale">
- <h1>Find a brain cell's twin</h1>
- <p id="tally" role="status" tabindex="-1" hidden></p>
- <div id="frame"><svg id="pic" viewBox="-330 -330 660 660" role="img"></svg><div id="spots"></div></div>
- <div id="line" aria-live="polite" tabindex="-1"></div>
- <div class="cards" id="three" role="group" aria-label="Three cells from the left side" hidden></div>
- <button class="go" id="on"></button>
- <button class="go" id="choose" hidden></button>
- <button class="quiet" id="expert">I know this field</button>
- <details id="true" hidden><summary>What is real here?</summary>
- <p>The connections are real. They come from MaleCNS, a published map of one male fruit fly's brain and nerve cord. In that map, 99.8% of the cells that have a named kind and a known side have at least one cell of the same kind on the other side.</p>
- <p>Every cell here was picked to be clear to see, and to come from a kind with exactly one cell on each side. Many kinds have several cells per side, and most matches are harder.</p>
- <p>The feathers show eight kinds of cells it is connected to: its biggest connections and two unusual ones, not all of them. Some of those cells send signals to it, others receive signals from it. A feather's length is the share of its contact points (synapses), counted separately for sending and receiving. Links of fewer than 5 contact points are not counted. A small ring means none was counted.</p>
- <p id="rival"></p>
- <p>The fly and the brain are sketches, and the dots in the brain are not real positions. "Twin" means scientists gave both cells the same type name. They may have looked at connections to do so, and a name can be wrong. When the computer disagrees, either could be mistaken.</p></details>
+<div id="field" tabindex="0" role="application" aria-label="Butterflies. Arrow keys choose one, space catches it.">
+ <div id="hud" hidden><div id="lives"></div><div id="score">0</div><div id="right"><span id="mult"></span></div><div id="bar"></div></div>
+ <div id="sky" hidden></div>
+ <div id="say" aria-live="polite"></div>
+ <div id="still"></div>
 </div>
-<div id="full" hidden>
-<header><h1>Find its other half</h1><p id="where" role="status"></p></header>
-<p id="intro">The right half is a mystery brain cell. Each feather is a cell type it is wired to; longer means a bigger share of its connections. Which left half is its twin?</p>
-<div class="game" id="play">
- <div>
-  <div class="stage" id="stage"><div class="wing"><svg id="moth" viewBox="-330 -330 660 660" role="img"></svg><div class="aside" id="aside"></div><div id="buds"></div></div>
-  <div class="tools"><button class="line" id="fold" hidden></button><button class="line" id="size"></button></div></div>
- </div>
- <div class="panel">
-  <div id="say" aria-live="polite" tabindex="-1"></div>
-  <p class="note" id="scale"></p>
-  <div class="cards" id="cards" role="group" aria-label="The four left halves"></div>
-  <button class="go" id="go"></button>
- </div>
-</div>
-<div class="end" id="end" hidden tabindex="-1"></div>
-<details id="nums"><summary>Show the numbers</summary>
- <button class="line" id="names" aria-pressed="true">Hide real cell names</button>
- <div class="scroll" id="table"></div>
- <p>Connections are synapses. Shares are of its connections in that direction that count: 5 or more synapses between two cells, with a partner that has a cell-type name. A left half is a whole cell type, so its numbers are the average of its left-side cells. The mystery is a single cell. Each feather is drawn to its own scale: the biggest share among the five sets its full length. Very small shares are drawn slightly longer so they stay visible.</p>
-</details>
-<section>
- <div><h2>Reading the wings</h2>
- <p>Green upper feathers are cell types it sends output to. Orange lower feathers are cell types it gets input from. A small ring means no counted connection there; one of fewer than 5 synapses is not counted. Once you count connections, a longer body means more of them. It is not the cell's physical size.</p>
- <p>No pair matches perfectly, not even real twins. Look for the closest.</p></div>
- <div><h2>Who you are playing against</h2>
- <p id="computer"></p></div>
- <div><h2>What "twin" means</h2>
- <p>Both halves carry the same published cell-type name. Those names may have been given partly by looking at wiring, so this is not an independent test. Where the computer disagrees, either one could be mistaken.</p></div>
- <div><h2>How the cells were chosen</h2>
- <p id="picked"></p>
- <p>Wiring: MaleCNS v1.0 (CC BY 4.0), <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>. Matching method: <a href="https://github.com/moiz-lakkadkutta/flyconn">flyconn</a>.</p></div>
-</section>
-</div>
-</main>
+<button id="mute"></button>
+<div id="end" hidden><div></div></div>
 <script>
 const D=/*DATA*/;
-const $=id=>document.getElementById(id),GAME=5,STEP=10,LET='ABCD';
-const NICK='Otto Ines Bruno Mabel Kofi Yuki Pip Zara Hugo Nell Ravi Lola Finn Suki Abel Cleo Dara Emil Fern Gus Hana Igor Juno Kit'.split(' ');
-const pct=v=>v==0?'0%':v<.01?'under 1%':Math.round(v*100)+'%',num=v=>v.toLocaleString('en');
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const still=matchMedia('(prefers-reduced-motion:reduce)');
-let flat=0; // in the story every feather has one common scale, so a longer one always means more
-let real=true,deck=[],hand=[],game=[],R,F,open,sized,sel,pick,folded,nick,anim=0;
+const $=s=>document.querySelector(s),field=$('#field'),lerp=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t)),rnd=Math.random;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('rush.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('rush.'+k,JSON.stringify(v))}catch{}};
 
-const mixed=r=>{const o=shuffle([0,1,2,3]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),computer:o.indexOf(r.computer),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)})),size:{...r.size,s:m(r.size.s)}}};
-let first=true;
-function deal(){ // every game mixes computer hits and misses; no repeats until all are used
- if(deck.length<GAME){const h=shuffle(D.rounds.filter(r=>r.label==r.computer)),m=shuffle(D.rounds.filter(r=>r.label!=r.computer));
-  deck=[];while(h.length||m.length){const k=[];for(let i=0;i<GAME;i++){const a=(i+deck.length/GAME)%2?m:h,b=a==h?m:h;const r=a.pop()||b.pop();r&&k.push(r)}deck.push(...shuffle(k))}}
- if(first){first=false; // the very first cell has shapes that clearly differ; swap like for like to keep the mix
-  const hit=r=>r.label==r.computer,at=shuffle([...deck.keys()].filter(i=>deck[i].opener))[0];
-  if(at!=null){const to=at<GAME?at:deck.findIndex(r=>hit(r)==hit(deck[at]));[deck[at],deck[to]]=[deck[to],deck[at]];[deck[0],deck[to]]=[deck[to],deck[0]]}}
- return deck.splice(0,GAME)}
+/* Wings. The outline and the difficulty number are the same as in rush.py. */
+const BASE=.26,DEG=[2,...[0,1,2,3].map(j=>16+j*148/7),90,...[4,5,6,7].map(j=>16+j*148/7),178],DIG='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+const unpack=s=>[0,1,2,3].map(i=>[...s.slice(i*8,i*8+8)].map(c=>DIG.indexOf(c)/63));
+function outline(h){const r=h.map(v=>BASE+(1-BASE)*v),k=[.14,...r.slice(0,4),.55*Math.min(r[3],r[4]),...r.slice(4),.14],o=[];let i=0;
+ for(let a=2;a<=178;a+=2){while(i<9&&a>=DEG[i+1])i++;const u=(1-Math.cos(Math.PI*(a-DEG[i])/(DEG[i+1]-DEG[i])))/2;o.push(k[i]+(k[i+1]-k[i])*u)}return o}
+const glance=h=>{const o=outline(h).map(v=>v*v);return o.map((_,i)=>{const w=o.slice(Math.max(0,i-12),i+13);return w.reduce((a,v)=>a+v,0)/w.length})};
+function difference(l,r){const a=glance(l),b=glance(r);let d=0,m=0;a.forEach((p,i)=>{d+=Math.abs(p-b[i]);m+=Math.max(p,b[i])});return d/m}
+const pt=(r,a,k,s=1)=>{const t=a*Math.PI/180;return`${(k*r*96*s*Math.sin(t)).toFixed(1)} ${(-r*96*s*Math.cos(t)).toFixed(1)}`};
+const INK=['#ff9a85','#8fd0ff','#fff1d6','#cdb2ff','#ffb0d8'],GOLD='#ffc62e';
+function wing(h,k,c,cells){const o=outline(h),d=s=>'M0 0L'+o.map((r,i)=>pt(r,2+2*i,k,s)).join('L')+'Z',ribs=h.map((v,j)=>`<path d="M0 0L${pt(cells?.04+v*.96:(BASE+(1-BASE)*v)*.86,DEG[j<4?j+1:j+2],k)}"/>`).join('');
+ return`<g class="half ${k>0?'rw':'lw'}"><g class="mem"><path d="${d(1)}" fill="${c}"/><path d="${d(.62)}" fill="#0d3b2e" opacity=".3"/></g><g class="ribs" fill="none" stroke="${cells?c:'#0d3b2e'}" stroke-width="${cells?6:2.5}" stroke-linecap="round">${ribs}</g>${cells?`<circle class="dot" r="11" fill="${c}"/>`:''}</g>`}
+const art=(b,cells)=>`<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="f">${wing(b.l,-1,b.c,cells)}${wing(b.r,1,b.c,cells)}</g><g class="bd"><path d="M0-24Q-5-42-14-48M0-24Q5-42 14-48" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/><ellipse rx="6" ry="27" fill="#fff4dc"/></g></svg>`;
 
-/* Drawing. Width is the same for every feather, so only length carries the number. */
-const R0=26,LEN=285,DUSK='#2a2c60',VEIN='#7a2448',PALE='#f1f5e6';
-const angle=i=>18+i*144/(F.length-1),col=c=>flat||c.way=='out'?'#bce8c6':'#f6b884';
-const val=(c,i)=>i<0?c.x:c.s[i],len=(c,i)=>{const v=val(c,i);return v?Math.max(9,LEN*v/(flat||Math.max(c.x,...c.s))):0};
-// Width depends only on distance from the body, so a short feather is a long one cut off.
-const wide=t=>4+25*(1-Math.exp(-t/75));
-function blade(L){const e=Math.min(26,L*.5),k=L-e,w=wide(k),n=Math.max(1,Math.ceil(k/14)),l=[],r=[];
- for(let i=0;i<=n;i++){const t=k*i/n;l.push(`${-wide(t).toFixed(1)} ${(-R0-t).toFixed(1)}`);r.unshift(`${wide(t).toFixed(1)} ${(-R0-t).toFixed(1)}`)}
- return `M${l.join('L')}A${w.toFixed(1)} ${e.toFixed(1)} 0 0 1 ${r.join('L')}Z`}
-const turn=(a,s)=>`<g transform="rotate(${a})">${s}</g>`;
-const none=c=>`<circle cy="${-R0-9}" r="4.5" fill="none" stroke="${col(c)}" stroke-width="2.5"/>`;
-function solid(c,L){return `<path d="${blade(L)}" fill="${col(c)}" stroke="${DUSK}" stroke-width="2.5"/>`+
- (L>40?`<path d="M0 ${-R0-6}V${-R0-L+(L>70&&!flat?34:14)}" stroke="${VEIN}" stroke-width="2.5"/>`:'')+(L>70&&!flat?`<circle cy="${-R0-L+34}" r="12" fill="${VEIN}"/><circle cy="${-R0-L+34}" r="5" fill="${PALE}"/>`:'')}
-function half(i,side){return F.map((c,j)=>open.has(j)?turn(angle(j)*side,len(c,i)?solid(c,len(c,i)):none(c)):'').join('')}
-function overlap(i){return F.map((c,j)=>{if(!open.has(j))return '';const a=len(c,-1),b=len(c,i),m=Math.min(a,b);
- return turn(angle(j),(a>b?`<path d="${blade(a)}" fill="${DUSK}" stroke="${col(c)}" stroke-width="3" stroke-dasharray="7 6"/>`:b>a?`<path d="${blade(b)}" fill="url(#stripe)" stroke="#ff7fb0" stroke-width="3"/>`:'')+(m?solid(c,m):a||b?'':none(c)))}).join('')}
-function body(i,side){const s=[R.size.x,...R.size.s],b=sized?125*Math.sqrt(s[i+1]/Math.max(...s)):62;return `<path d="M0 ${-b}A16 ${b} 0 0 ${side>0?1:0} 0 ${b}Z" fill="${PALE}" stroke="${PALE}"/>`}
-const STRIPE='<defs><pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#7d3f70"/><rect width="4.5" height="9" fill="#ff7fb0"/></pattern></defs>';
-const SWATCH={agree:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="#bce8c6"/>',less:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="none" stroke="#bce8c6" stroke-width="2.5" stroke-dasharray="5 4"/>',more:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="url(#stripe)" stroke="#ff7fb0" stroke-width="2.5"/>'};
-const key=(k,t)=>`<p class="k"><svg viewBox="0 0 38 30" aria-hidden="true">${SWATCH[k]}</svg><span>${t}</span></p>`;
+/* Every pair gives two real butterflies and two fakes. d is how different the wings are. */
+const real=[],fake=[],kinds={};
+D.pairs.forEach(([x,y,s],i)=>{const[xl,xr,yl,yr]=unpack(s),c=INK[i%5];[[xl,xr,'a',x,x],[yl,yr,'b',y,y],[xl,yr,'c',x,y],[yl,xr,'d',y,x]].forEach(([l,r,t,ln,rn])=>{const b={id:i+t,l,r,c,ln,rn,d:difference(l,r),fake:t>'b'};if(b.fake?b.d<D.fake_min-.01:b.d>D.real_max)return;(b.fake?fake:real).push(b);kinds[b.id]=b})});
+D.gold.forEach((g,i)=>{const[xl,xr,yl,yr]=unpack(g[2]);kinds['g'+i]={id:'g'+i,l:xl,r:xr,c:GOLD,gold:true,d:0,ln:g[0],rn:g[0],
+ ways:[[{l:xl,r:xr,c:GOLD},{l:yl,r:yr,c:GOLD}],[{l:xl,r:yr,c:GOLD},{l:yl,r:xr,c:GOLD}]],names:[g[0],g[1]],cells:g.slice(3)}});
+fake.sort((a,b)=>a.d-b.d);
+const one=a=>a[Math.floor(rnd()*a.length)];
+function fakeNear(d){let lo=0,hi=fake.length-1;while(lo<hi){const m=lo+hi>>1;fake[m].d<d?lo=m+1:hi=m}return fake[Math.min(fake.length-1,Math.max(0,lo+Math.floor((rnd()-.5)*60)))]}
 
-function stage(k){ // k: 1 = lying open on the left, -1 = folded onto the mystery; undefined = settled
- const m=$('moth');let s=STRIPE;
- if(sel==null)s+=half(-1,1)+`<path d="M-24 -250A260 260 0 0 0 -24 250Z" fill="none" stroke="#6a6ea8" stroke-width="3" stroke-dasharray="10 10"/>`;
- else if(k!=null)s+=half(-1,1)+`<g transform="scale(${k} 1)" opacity="${k<0?.75:1}">${half(sel,-1)}</g>`;
- else s+=folded?overlap(sel):half(-1,1)+half(sel,-1);
- s+=body(-1,1)+(sel==null?'':body(sel,-1));m.innerHTML=s;
- m.setAttribute('aria-label',sel==null?`The mystery right half. ${said(-1)}. No left half chosen yet.`:`Left half ${LET[sel]} ${folded?'folded onto':'opened beside'} the mystery right half. `+F.filter((c,j)=>open.has(j)).map(c=>`${way(c)} ${cname(c)}: mystery ${pct(c.x)}, ${LET[sel]} ${pct(c.s[sel])}`).join('; '));
- $('aside').className='aside'+(sel==null?' hint':'');$('aside').hidden=!(sel==null||folded&&k==null);
- $('aside').innerHTML=sel==null?'<p>Tap a left half to fold it over</p>':key('agree','They agree')+key('less',LET[sel]+' has less')+key('more',LET[sel]+' has more');
- $('fold').hidden=sel==null;$('fold').textContent=folded?'Unfold':'Fold it over'}
-function fold(to){cancelAnimationFrame(anim);folded=to;if(still.matches)return stage();
- const t0=performance.now(),a=to?1:-1;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/480)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);if(p<1){stage(a*(1-2*e));anim=requestAnimationFrame(f)}else stage()})(t0)}
+/* Rules and pace. t is seconds into the run. */
+const RUN=60,PACE={cross:t=>lerp(6,2.5,t/50),gap:t=>lerp(1.3,.46,t/44),hard:t=>lerp(.8,.5,t/45)};
+const mult=n=>n>=15?5:n>=10?4:n>=6?3:n>=3?2:1;
+let G=null,pending=load('pending',null),W=0,H=0,S=0,calm=reduced||load('calm',false);
+function size(){W=innerWidth;H=innerHeight;S=Math.round(Math.max(104,Math.min(136,W*.3)));field.style.setProperty('--s',S+'px')}
+const newRun=()=>({t:0,next:.2,list:[],lives:3,score:0,streak:0,top:0,caught:[],row:0,lastLane:-1,goldAt:!pending&&load('runs',0)>0&&(load('runs',0)==1||rnd()<.4)?12+rnd()*22:1e9,over:null,miss:null,fx:FX,step:0});
+const TOP=64;
+function spawn(g){const gold=g.t>g.goldAt,cross=PACE.cross(g.t)*(gold?1.15:1)*lerp(.95,1.05,rnd());
+ const n=Math.max(3,Math.min(6,Math.floor(W/(S*1.12)))),span=Math.min(W,n*S*1.35),x0=(W-span)/2,free=[...Array(n).keys()].filter(i=>i!=g.lastLane&&!g.list.some(b=>b.lane==i&&!b.dead&&b.y>H-S*.65));
+ if(!free.length)return false;const lane=one(free);g.lastLane=lane;let k;
+ if(gold){g.goldAt=1e9;const seen=load('gold',[]).map(a=>a.id),left=D.gold.map((_,i)=>'g'+i).filter(i=>!seen.includes(i));k=kinds[one(left.length?left:D.gold.map((_,i)=>'g'+i))]}
+ else{const f=g.row<=-2?false:g.row>=3?true:rnd()<.42;g.row=f?Math.min(-1,g.row-1):Math.max(1,g.row+1);do k=f?fakeNear(PACE.hard(g.t)+(rnd()-.5)*.12):one(real);while(g.list.some(b=>b.k.id==k.id))}
+ const b={k,lane,x0:x0+(lane+.5)*span/n,y:H+S*.5,v:(H+S*.5-TOP)/cross,ph:rnd()*6.28,age:0};b.x=b.x0;g.list.push(b);g.fx('new',b,g);return true}
+function step(g,dt){if(g.over)return;g.t+=dt;g.next-=dt;if(g.next<=0)g.next=spawn(g)?PACE.gap(g.t):.08;
+ for(const b of g.list){if(b.dead)continue;b.age+=dt;b.y-=b.v*dt;b.x=b.x0+Math.sin(b.ph+b.age*2.1)*S*.1;
+  if(b.y<TOP-S*.1){b.dead=true;if(b.k.fake){g.streak=0;g.lives--;g.miss={b,why:'fled'};g.fx('fled',b,g);if(!g.lives)return finish(g,'lives')}else g.fx('away',b,g)}}
+ g.list=g.list.filter(b=>!b.dead);if(g.t>=RUN)finish(g,'time')}
+const near=b=>{const p=(b.y-TOP)/(H-TOP);return p<.15?3:p<.35?2:1};
+function hit(g,b){if(b.dead||g.over)return;b.dead=true;
+ if(b.k.gold){g.score+=50;pending=b.k.id;g.gold=true;g.fx('gold',b,g);return}
+ if(!b.k.fake){g.lives--;g.streak=0;g.miss={b,why:'real'};g.fx('oops',b,g);if(!g.lives)finish(g,'lives');return}
+ g.streak++;g.top=Math.max(g.top,g.streak);const n=near(b),m=mult(g.streak),p=10*n*m;g.score+=p;g.caught.push(b.k.id);g.fx('hit',b,g,p,n)}
+function finish(g,why){g.over=why;if(why=='time'){g.bonus=g.lives*50;g.score+=g.bonus}g.fx('over',null,g)}
 
-// Repeated presses: ignore a costly or advancing action until presses have stopped for half a second.
-const quiet={},arm=k=>quiet[k]=performance.now()+500,blocked=k=>performance.now()<(quiet[k]||0)&&!!arm(k);
-addEventListener('keydown',e=>{if(e.repeat&&(e.key=='Enter'||e.key==' ')&&e.target.closest('button'))e.preventDefault()});
-const way=c=>c.way=='out'?'Output to':'Input from',cname=c=>real||pick!=null?c.partner:nick[c.partner];
-const used=()=>open.size+(sized?1:0),worth=()=>100-STEP*(used()-1);
-for(let i=0;i<4;i++){const b=document.createElement('button');b.className='card';b.onclick=()=>{if(pick!=null||blocked('card'))return;sel=i;draw(false);fold(true)};$('cards').append(b)}
-const said=i=>F.filter((c,j)=>open.has(j)).map(c=>`${way(c)} ${cname(c)} ${val(c,i)?pct(val(c,i)):'not counted'}`).join(', ')+(sized?`, ${num(i<0?R.size.x:R.size.s[i])} connections`:'');
-function draw(all=true){const done=pick!=null;
- $('where').textContent=`Cell ${game.length+(done?0:1)} of ${GAME}`+(done?'':`, worth ${worth()} points now`)+(game.length?`. You ${game.filter(g=>g.you).length}, computer ${game.filter(g=>g.pc).length}`:'');$('intro').hidden=done||game.length>0;
- [...$('cards').children].forEach((b,i)=>{const tag=done?[i==R.label&&'Published twin',i==R.computer&&"Computer's pick",i==pick&&'Your pick'].filter(Boolean):[];
-  b.classList.toggle('on',i==sel);done?(b.removeAttribute('aria-pressed'),b.setAttribute('aria-disabled',true)):(b.setAttribute('aria-pressed',i==sel),b.removeAttribute('aria-disabled'));
-  b.innerHTML=`<svg viewBox="-325 -325 345 650" aria-hidden="true">${half(i,-1)}${body(i,-1)}</svg>${done||real?R.lineup[i].replace(/[_.]/g,'$&<wbr>'):LET[i]}${tag.map(t=>`<small>${t}</small>`).join('')}`;
-  b.setAttribute('aria-label',`Left half ${LET[i]}${done||real?', '+R.lineup[i]:''}${tag.length?', '+tag.join(', '):''}. ${said(i)}`)});
- $('go').disabled=!done&&sel==null;
- $('go').textContent=done?(game.length<GAME?'Next cell':'See the result'):sel==null?'Pick a left half first':`Join ${LET[sel]} to the mystery`;
- $('size').hidden=done||sized;$('size').textContent=`Count connections, costs ${STEP}`;
- const u=$('buds');u.innerHTML='';F.forEach((c,j)=>{if(open.has(j))return;const a=angle(j)*Math.PI/180,b=document.createElement('button');b.className='bud';b.textContent='?';
-  b.style.left=(330+292*Math.sin(a))/6.6+'%';b.style.top=(330-292*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Grow feather ${j+1} of ${F.length}, ${c.way=='out'?'a cell type it sends output to':'a cell type it gets input from'}, costs ${STEP} points`);b.onclick=()=>grow(j);u.append(b)});
- rescale();table();if(all)stage()}
-// Say how much smaller the choices are drawn; it depends on the window.
-function rescale(){const a=$('moth').clientWidth/660,b=$('cards').querySelector('svg')?.clientWidth/345;$('scale').hidden=pick!=null;if(a&&b)$('scale').textContent=`Drawn ${(a/b).toFixed(1)} times smaller. Tap one to compare.`}
-addEventListener('resize',rescale);
-function table(){const cs=F.filter((c,j)=>open.has(j)),row=(h,f)=>`<tr><th scope="row">${h}</th>${[-1,0,1,2,3].map(i=>`<td>${f(i)}</td>`).join('')}</tr>`,done=pick!=null;
- $('table').innerHTML=`<table><thead><tr><th scope="col">Feather, from the top</th><th scope="col">Mystery</th>${R.lineup.map((n,i)=>`<th scope="col">${done||real?n:LET[i]}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>row(way(c)+' '+cname(c),i=>pct(val(c,i)))).join('')}${sized?row('Size (connections)',i=>num(i<0?R.size.x:R.size.s[i])):''}</tbody></table>`}
-const told=c=>`${c.way=='out'?'Green':'Orange'} feather: ${pct(c.x)} of the mystery cell's ${c.way=='out'?'output goes to':'input comes from'} ${cname(c)}${real?'':', a nickname for one cell type'}.${c.kind=='rare'?' Few cell types have this partner.':''}`;
-function grow(j){if(blocked('act'))return;arm('act');const c=F[j];open.add(j);draw();
- $('say').innerHTML=`<p>${told(c)}</p>`;
- const n=F.filter((c,i)=>i<j&&!open.has(i)).length,b=$('buds').children;(b[Math.min(n,b.length-1)]||$('say')).focus({preventScroll:true})}
-$('size').onclick=()=>{if(blocked('act'))return;arm('act');sized=true;draw();$('say').innerHTML=`<p>The mystery cell has ${num(R.size.x)} counted connections. A longer body means more. The computer never looks at this.</p>`;($('buds').firstChild||$('say')).focus({preventScroll:true})};
-$('fold').onclick=()=>fold(!folded);
-function newGame(){hand=deal();game=[];$('end').hidden=true;for(const i of['play','nums'])$(i).hidden=false;round()}
-function round(){cancelAnimationFrame(anim);R=mixed(hand[game.length]);pick=sel=null;folded=sized=false;nick={};const o=Math.floor(Math.random()*NICK.length);
- R.clues.forEach(c=>{nick[c.partner]??=NICK[(o+Object.keys(nick).length)%NICK.length]});
- F=[...R.clues.filter(c=>c.way=='out'),...R.clues.filter(c=>c.way=='in')];open=new Set([F.indexOf(R.clues[0])]);draw();
- $('say').innerHTML=`<p>${told(R.clues[0])}</p><p>Find the closest fit. Each ? grows a feather on every wing, for ${STEP} points.</p>`}
-// The clue that separates the published twin from another suspect most clearly.
-function telling(o){let b=null,g=0;for(const c of R.clues){const d=Math.abs(c.x-c.s[o])-Math.abs(c.x-c.s[R.label]);if(d>g){g=d;b=c}}return b}
-// Total difference in feather length from the mystery, all feathers open.
-const fit=()=>[0,1,2,3].map(j=>R.clues.reduce((a,c)=>a+Math.abs(c.x-c.s[j])/Math.max(c.x,...c.s),0));
-function join(){const i=sel,n=used(),ok=i==R.label,pts=ok?worth():0,cr=R.computer==R.label,T=R.lineup[R.label];pick=i;
- game.push({t:T,you:ok,pc:cr,pts,n});open=new Set(F.keys());sized=true;sel=R.label;draw(false);fold(false);
- const o=!ok?i:cr?R.lineup.findIndex((_,j)=>j!=R.label):R.computer,c=telling(o),off=fit(),rival=[0,1,2,3].filter(i=>i!=R.label).sort((a,b)=>off[a]-off[b])[0],near=off[rival]-off[R.label];
- let s=`<p class="verdict">${ok?'That is its other half':'Not the twin'}</p><p>`;
- s+=ok?`<strong>${pts} points.</strong> `+(n>1?`100, minus ${STEP*(n-1)} for ${n-1} extra clue${n>2?'s':''}. `:'You needed only the free feather. '):`No points. The published twin is ${T}, shown on the moth. `;
- s+=cr?'The computer got this one too.':ok?`<strong>You beat the computer.</strong> It chose ${R.lineup[R.computer]}; out of ${num(D.types)} types it ranked the twin number ${R.rank}.`:i==R.computer?'The computer made the same mistake.':`The computer missed it too, choosing ${R.lineup[R.computer]}.`;
- s+='</p>'+`<p>Best clue against ${R.lineup[o]}: ${c.way=='out'?'output to':'input from'} ${c.partner}. Mystery ${pct(c.x)}, ${T} ${pct(c.s[R.label])}, ${R.lineup[o]} ${pct(c.s[o])}.</p>`+(near<.5?`<p>This was close: with every feather open, ${R.lineup[rival]} fits almost as well.</p>`:'');
- $('say').innerHTML=s;$('go').focus({preventScroll:true});$('go').scrollIntoView({block:'nearest'})}
-$('go').onclick=()=>{if(blocked('act'))return;arm('act');if(pick==null)return join();if(game.length<GAME){arm('card');round();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})}else finish()};
-function finish(){const y=game.filter(g=>g.you).length,p=game.filter(g=>g.pc).length,e=$('end');for(const i of['play','intro','nums'])$(i).hidden=true;e.hidden=false;$('where').textContent='';
- e.innerHTML=`<p class="verdict">${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}</p><p><strong>${y} to ${p}.</strong> ${game.reduce((a,g)=>a+g.pts,0)} of ${GAME*100} points.</p><p>These cells were picked to include many the computer misses. Overall it agrees with ${(100*D.agree/D.tested).toFixed(1)}% of published names.</p><ul>${game.map(g=>`<li><strong>${g.t}</strong>: you ${g.you?`right with ${g.n} clue${g.n>1?'s':''}`:'wrong'}, computer ${g.pc?'right':'wrong'}</li>`).join('')}</ul><p>${deck.length?`${deck.length} cells you have not seen yet.`:`That was all ${D.rounds.length} cells. Another game reshuffles them.`}</p>`;
- const b=document.createElement('button');b.textContent='Play five more';b.onclick=()=>{if(blocked('act'))return;arm('card');newGame();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})};e.append(b);e.focus()}
-$('names').onclick=()=>{real=!real;$('names').setAttribute('aria-pressed',real);$('names').textContent=real?'Hide real cell names':'Show real cell names';draw()};
-const miss=D.rounds.filter(r=>r.label!=r.computer).length;
-$('computer').textContent=`A program that compares all of a cell's partners at once and picks the closest of ${num(D.types)} left-side cell types. It agrees with the published name for ${(100*D.agree/D.tested).toFixed(1)}% of the ${num(D.tested)} right-side cells tested (those with at least ${D.min_synapses} counted connections); averaged over cell types, ${(100*D.agree_per_type).toFixed(1)}%. Connections of fewer than 5 synapses are ignored.`;
-const K=D.counts;
-$('picked').textContent=`The ${D.rounds.length} cells were drawn at random, then filtered to make a good game. In ${miss} of them the computer disagrees with the published name, so it does much worse here than overall. We kept only cells where, with every feather open, the published twin is the closest fit, and dropped feathers that none of the four has. So the drawings favour the published name, even where the computer, which sees every partner, does not. Of the ${K.easy+K.hard} it gets right, the free feather is a clear giveaway in ${K.easy}; in the rest it is close or misleading. The other suspects are the computer's closest alternatives.`;
+/* Sound, made here. Nothing plays before the first tap. */
+let ac=null,muted=load('mute',false);
+function tone(f,d=.12,type='triangle',v=.16,to=f,at=0){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const wake=()=>{if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{}if(ac?.state=='suspended')ac.resume()};
+const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
+const note=n=>330*2**(SCALE[Math.min(SCALE.length-1,n)]/12);
 
-/* The story and the practice round, for someone who has never heard of any of this. */
-const svg=$('pic'),say=(...p)=>$('line').innerHTML=p.map(t=>`<p>${t}</p>`).join('');
-const label=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`,oval=(x,y,a,b,f,more='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${more}/>`;
-const both=f=>f(1)+f(-1),SHADE='#7a7fc0',GLOW='#bce8c6',PINK='#ff7fb0';
-const lobes=f=>both(k=>oval(105*k,0,125,135,f)+oval(245*k,-5,68,105,f))+oval(0,10,90,112,f)+`<path d="M0 -110V-45" stroke="${DUSK}" stroke-width="9" stroke-linecap="round"/>`;
-function fly(){const leg=(x,y,a,b,c,d)=>both(k=>`<path d="M${x*k} ${y}L${a*k} ${b}L${c*k} ${d}" fill="none" stroke="${SHADE}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
- return leg(60,-40,150,-90,185,-190)+leg(70,0,190,0,250,60)+leg(60,40,150,110,190,230)+oval(0,165,66,125,SHADE)+[110,160,210].map(y=>`<path d="M-60 ${y}Q0 ${y+22} 60 ${y}" stroke="${DUSK}" stroke-width="7" fill="none"/>`).join('')+
- both(k=>oval(0,0,58,160,'#c9ccf0',`opacity=".45" transform="translate(${105*k} 150) rotate(${-24*k})"`))+oval(0,0,80,88,'#9a9edb')+oval(0,-145,104,72,'#9a9edb')+both(k=>oval(96*k,-150,34,54,'#b8446f'))+
- `<g transform="translate(0 -147) scale(.27 .36)">${lobes(GLOW)}</g>`+`<path d="M14 -165L120 -275" stroke="${PALE}" stroke-width="3"/>`+label(170,-285,'its brain')}
-function brain(){let seed=7,s='';const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- s+=lobes('#3c3f7e');
- for(let i=0;i<75;i++){const far=i%3==0,a=rnd()*6.283,d=Math.sqrt(rnd()),x=(far?245:112)+d*(far?54:92)*Math.cos(a),y=d*(far?88:112)*Math.sin(a);if(Math.hypot(x-120,y+20)>28)s+=both(k=>`<circle cx="${x*k}" cy="${y}" r="5.5" fill="${SHADE}"/>`)}
- return s+`<path d="M-120 -20Q0 -250 120 -20" fill="none" stroke="${PALE}" stroke-width="4" stroke-dasharray="10 9"/>`+both(k=>`<circle cx="${120*k}" cy="-20" r="17" fill="${GLOW}" stroke="${DUSK}" stroke-width="4"/>`)+label(0,-165,'twins')+label(-170,200,'left side')+label(170,200,'right side')}
-const spot=c=>-R0-Math.max(len(c,-1),30)+34;
-const lines=()=>F.map((c,j)=>turn(angle(j),`<path d="M0 -20V${spot(c)}" stroke="${PALE}" stroke-width="4"/><circle cy="${spot(c)}" r="12" fill="${col(c)}"/>`)).join('');
-const cell=`<circle r="30" fill="${PALE}"/>`,mid=k=>`<path d="M0 -30A30 30 0 0 ${k>0?1:0} 0 30Z" fill="${PALE}"/>`;
-const feathers=()=>F.map((c,j)=>turn(angle(j),`<g class="grow">${solid(c,len(c,-1))}</g>`)).join('');
-const NEAR='-215 -215 460 460',TALE=[
- {pic:fly,alt:'A fruit fly seen from above. Its brain, inside the head, is lit up.',say:['Scientists are mapping the brain of a fruit fly, cell by cell. Pairing up its cells is one way to check the map.'],on:'Show me how'},
- {pic:brain,alt:'A brain with a left side and a right side. One cell on each side is lit up, and a line joins the two as twins.',say:['A brain has two sides. Nearly every cell on one side has a twin on the other: a cell of the same kind. Some have several.'],on:'How do I spot a twin?'},
- {pic:()=>lines()+feathers()+cell+label(-105,10,'one cell')+label(-120,-150,'cells it is')+label(-120,-120,'connected to')+`<path d="M-32 -140L${-spot(F[0])*.309-24} ${spot(F[0])*.951+4}" stroke="${PALE}" stroke-width="3"/>`,alt:'One cell with eight feathers, each leading to a kind of cell it is connected to. Some feathers are longer.',say:['You can spot a twin by its connections, as you might know a friend by the people they call most.','Each feather is a kind of cell it is connected to. Longer means they touch in more places.'],on:'Find its twin',near:true}];
-let page=0,P,trial=0;
-function tell(){const t=TALE[page];svg.setAttribute('viewBox',t.near?NEAR:'-330 -330 660 660');svg.innerHTML=t.pic();svg.setAttribute('aria-label',t.alt);say(...t.say);$('on').textContent=t.on;$('expert').hidden=page>0}
-const sizes=i=>F.map((c,j)=>open.has(j)?Math.round(len(c,i)/LEN*100):'hidden').join(', ');
-function board(k){ // same meaning as in stage(): 1 lying open, -1 folded over, undefined settled
- let s=STRIPE+label(215,-290,'right side')+label(-215,-290,'left side');
- if(sel==null)s+=half(-1,1)+`<path d="M-24 -230A240 240 0 0 0 -24 230Z" fill="none" stroke="${PALE}" stroke-width="3" stroke-dasharray="10 10"/>`+label(-108,-8,'its twin')+label(-108,26,'goes here');
- else if(k!=null)s+=half(-1,1)+`<g transform="scale(${k} 1)" opacity="${k<0?.75:1}">${half(sel,-1)}</g>`;
- else if(folded){s+=overlap(sel);const row=(y,q,t)=>`<g transform="translate(-300 ${y}) scale(1.5)">${SWATCH[q]}</g><text x="-228" y="${y+32}" style="text-anchor:start">${t}</text>`;s+=label(-190,-95,LET[sel]+"'s feathers:")+row(-70,'agree','same length')+row(-15,'less','too short')+row(40,'more','too long')}
- else s+=half(-1,1)+half(sel,-1);
- svg.innerHTML=s+mid(1)+(sel==null?'':mid(-1));
- svg.setAttribute('aria-label',`Our cell from the right side, feather lengths from the top: ${sizes(-1)}. `+(sel==null?'Its twin is missing on the left.':`Cell ${LET[sel]}, ${folded?'folded over it':'beside it'}: ${sizes(sel)}.`))}
-function flip(to,then=()=>{}){cancelAnimationFrame(anim);folded=to;if(still.matches){board();return then()}
- const t0=performance.now(),a=to?1:-1;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/800)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);if(p<1){board(a*(1-2*e));anim=requestAnimationFrame(f)}else{board();then()}})(t0)}
-const trio=r=>{const o=shuffle([0,1,2]),m=a=>o.map(i=>a[i]);return{...r,label:o.indexOf(r.label),computer:o.indexOf(r.computer),lineup:m(r.lineup),clues:r.clues.map(c=>({...c,s:m(c.s)}))}};
-function load(r){R=P=trio(r);F=[...P.clues.filter(c=>c.way=='out'),...P.clues.filter(c=>c.way=='in')];open=new Set(F.keys());sel=pick=null;trial++;flat=LEN/296*Math.max(...P.clues.flatMap(c=>[c.x,...c.s]))}
-/* step 0 is practice. Then one new rule per round: 1 hidden feathers, 2 points, 3 the computer. */
-const ROUNDS=5,COST=10;let step=0,log=[],pile=[],games=0;
-const worth3=()=>100-COST*(open.size-4),sum=k=>log.reduce((a,g)=>a+g[k],0),scored=()=>step>1||games>0,rival=()=>step>2||games>0;
-const RULES=['Here is our cell, from the right side. Which of these three is its twin from the left side? Tap one to try it.',
- 'Some feathers are hidden now. Tap a ? to show one. Try the cells, then choose the twin.',
-  `Now for points: a twin earns 100. Each ? you tap takes off ${COST}.`,
- 'Now you play against a computer. It found the last twin, so it has 100. It is usually right, but we chose some cells that fool it.'];
-// Crop the three drawings to what they hold, all at one scale, so they are as large as the card allows.
-function crop(){let x=60,t=60,b=60;P.lineup.forEach((_,i)=>F.forEach((c,j)=>{const a=angle(j)*Math.PI/180,l=R0+len(c,i);x=Math.max(x,l*Math.sin(a)+22);t=Math.max(t,l*Math.cos(a)+22);b=Math.max(b,-l*Math.cos(a)+22)}));return `${-x} ${-t} ${x+4} ${t+b}`}
-function cards3(){const box=crop();const done=pick!=null;[...$('three').children].forEach((b,i)=>{const tag=done?[i==P.label&&'Twin',i==pick&&'You',rival()&&i==P.computer&&'Computer'].filter(Boolean):[];
- b.classList.toggle('on',done?i==P.label:i==sel);done?(b.removeAttribute('aria-pressed'),b.setAttribute('aria-disabled',true)):b.setAttribute('aria-pressed',i==sel);
- b.setAttribute('aria-label',`Cell ${LET[i]}${tag.length?', '+tag.join(', '):''}. Feather lengths from the top: ${sizes(i)}`);
- b.innerHTML=`<svg viewBox="${box}" aria-hidden="true">${half(i,-1)}${mid(-1)}</svg>${LET[i]}${tag.length?`<small>${tag.join(', ')}</small>`:''}`});
- $('choose').hidden=!step||done;$('choose').disabled=sel==null;$('choose').textContent=sel==null?'Try a cell first':`${LET[sel]} is the twin`+(scored()?`, for ${worth3()} points`:'');
- $('tally').hidden=!step;$('tally').textContent=`Round ${step} of ${ROUNDS}`+(scored()?`. You ${sum('you')}`+(rival()?`, computer ${sum('pc')}`:' points'):', no score yet');
- const u=$('spots');u.innerHTML='';if(!done)F.forEach((c,j)=>{if(open.has(j))return;const a=angle(j)*Math.PI/180,b=document.createElement('button');b.className='bud';b.textContent='?';
-  b.style.left=(330+285*Math.sin(a))/6.6+'%';b.style.top=(330-285*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Show hidden feather ${j+1} of 8${scored()?`, costs ${COST} points`:''}`);
-  b.onclick=()=>{if(blocked('act'))return;arm('act');cancelAnimationFrame(anim);open.add(j);board();cards3();const n=u.children;(n[Math.min(F.filter((c,i)=>i<j&&!open.has(i)).length,n.length-1)]||$('line')).focus({preventScroll:true})};u.append(b)})}
-function practise(){$('frame').hidden=false;svg.setAttribute('viewBox','-330 -330 660 660');$('tale').classList.toggle('bridge',step>0);$('on').hidden=true;$('true').hidden=true;$('expert').hidden=true;$('three').hidden=false;$('three').innerHTML='';
- folded=false;say(games&&step==1?'Which one is the twin? The computer is playing too.':games||step>3?'Which one is the twin?':RULES[step]);
- P.lineup.forEach((_,i)=>{const b=document.createElement('button');b.className='card';
-  b.onclick=()=>{if(blocked('card')||pick!=null)return;const t=++trial;sel=i;cards3();if(step)return flip(true);say('Folding it over our cell\u2026');
-   flip(true,()=>{if(t!=trial)return;if(i!=P.label)return say(`Not this one. ${LET[i]} has feathers that are too long or too short. Try another.`);
-    pick=i;$('three').hidden=true;reveal('Play an easy round',
-    '<strong>You found the twin!</strong>','These are two real cells, one on each side of a fly\'s brain. Their connections are almost the same.')})};
-  $('three').append(b)});board();cards3();$(step?'tally':'line').focus({preventScroll:true})}
-function reveal(next,...text){const t=trial;$('on').hidden=false;$('true').hidden=false;$('on').textContent=next;arm('act');say(...text);
- $('on').focus({preventScroll:true});$('on').scrollIntoView({block:'nearest'});const show=()=>{if(t==trial&&!$('tale').hidden)flip(false)};still.matches||step?show():setTimeout(show,900)}
-const TIPS={1:'Even twins differ a little, so choose the closest overall.',2:'Careful from now on: hidden feathers can change the picture.'};
-$('choose').onclick=()=>{if(blocked('act')||sel==null||pick!=null)return;const you=sel==P.label,pc=P.computer==P.label,had=scored(),pts=you&&had?worth3():0;
- pick=sel;log.push({you:pts,pc:pc&&had?100:0});open=new Set(F.keys());sel=P.label;trial++;cards3();
- reveal(step<ROUNDS?'Next round':'See the result',`<strong>${you?'That is the twin!':`Not quite. The twin is ${LET[P.label]}, shown here.`}</strong>${pts?` You earn ${pts} points.`:''}`,
-  ...(rival()?[pc?`The computer found it${you?' too':''} and earns 100.`:you?`The computer was fooled: it chose ${LET[P.computer]}.`:'The computer was fooled too.']:[]),...(!games&&TIPS[step]?[TIPS[step]]:[]))};
-// Four open feathers to start: the biggest two of each direction, so every cell has a shape.
-function nextRound(){step++;const r=pile.shift();load(r);const o=P.clues.filter(c=>c.way=='out'),n=P.clues.filter(c=>c.way=='in');open=new Set([o[0],n[0],o[1],n[1]].map(c=>F.indexOf(c)));practise();scrollTo(0,0)}
-// Round 3 is the first cell that fools the computer, so it must be gentle: with only the four starting
-// feathers the twin is already clearly closest (half the distance of any other, or nearly) and none of its feathers is visibly too long.
-const begin=r=>['out','in'].flatMap(w=>r.clues.filter(c=>c.way==w).slice(0,2));
-const gentle=r=>{const cs=begin(r),top=Math.max(...r.clues.flatMap(c=>[c.x,...c.s])),d=[0,1,2].map(j=>cs.reduce((a,c)=>a+Math.abs(c.x-c.s[j]),0)/top),own=d[r.label];
- return Math.min(...d.filter((_,j)=>j!=r.label))>Math.max(own*1.8,own+.3)&&cs.every(c=>c.s[r.label]-c.x<.05*top)};
-function fill(){ // five rounds: three the computer gets right, two it gets wrong; no repeats until all are used
- if(!fill.hit?.length){const ok=r=>r.label==r.computer;fill.hit=shuffle(D.simple.filter(ok));fill.miss=shuffle(D.simple.filter(r=>!ok(r)));
-  if(!games){const i=fill.miss.findIndex(gentle);[fill.miss[0],fill.miss[i]]=[fill.miss[i],fill.miss[0]]}}
- const h=fill.hit.splice(0,3),m=fill.miss.splice(0,2);pile=games?shuffle([...h,...m]):[h[0],h[1],m[0],h[2],m[1]];step=0;log=[]}
-function result(){const y=sum('you'),p=sum('pc'),left=fill.hit.length+fill.miss.length;pick=null;games++;step=ROUNDS+1;trial++;cancelAnimationFrame(anim);
- $('tally').hidden=$('three').hidden=$('frame').hidden=true;$('tale').classList.remove('bridge');
- say(`<strong>${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}: ${y} to ${p} points.</strong>`,'We chose cells that are easy to see, and some that fool the computer. Across the whole map it is usually right.',left?`${left} new cells are left.`:'You have seen every easy cell. More rounds will repeat them.');
- $('on').textContent='Play five more';$('expert').hidden=false;$('expert').textContent='Try the full version, with real names and numbers';$('on').focus({preventScroll:true})}
-function play(){cancelAnimationFrame(anim);trial++;flat=0;$('tale').hidden=true;$('full').hidden=false;newGame();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})}
-$('on').onclick=()=>{if(blocked('act'))return;arm('act');arm('card');
- if(page<TALE.length)return ++page<TALE.length?tell():practise();
- if(step==0||step>ROUNDS){fill();return nextRound()}
- step<ROUNDS?nextRound():result()};
-$('rival').textContent=`The computer compares all of a cell's connections and chooses from ${num(D.types)} kinds of cells. It agrees with the published name for ${(100*D.agree/D.tested).toFixed(1)}% of the cells tested. Here it is wrong in ${D.simple.filter(r=>r.label!=r.computer).length} of ${D.simple.length} easy cells, because we chose them that way. When you play it here, you choose from three.`;
-$('expert').onclick=play;
-load(D.practice);tell();
+/* What the player sees and feels. The rules above never touch the page. */
+let lastLight=0;
+function ring(x,y,g){const n=performance.now();if(n-lastLight<340)return;lastLight=n;add('ring'+(g?' g':''),x,y,'',500)}
+function add(c,x,y,t,ms){const e=document.createElement('div');e.className=c;e.style.left=x+'px';e.style.top=y+'px';e.textContent=t;field.append(e);setTimeout(()=>e.remove(),ms);return e}
+const pop=(b,t,c='')=>add('pop '+c,Math.min(W-t.length*(c=='big'?10.5:7.5)-8,Math.max(t.length*(c=='big'?10.5:7.5)+8,b.x)),Math.max(100,b.y),t,850);
+const drop=(b,c,ms=520)=>{if(!b.el)return;b.el.classList.add('gone',...c.split(' '));const e=b.el;setTimeout(()=>e.remove(),ms)};
+const shake=()=>{field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake')};
+function FX(what,b,g,p,n){
+ if(what=='new'){const e=b.el=document.createElement('button');e.className='b';e.tabIndex=-1;e.innerHTML=art(b.k);field.append(e);place(b);if(b.k.gold){say('Gold! Catch it too.');setTimeout(()=>say(''),2200);tone(990,.5,'sine',.1,1320)}return}
+ if(what=='hit'){drop(b,'hit');ring(b.x,b.y);pop(b,n==3?`Just in time! +${p}`:'+'+p,n==3?'big':'');tone(note(g.streak-1),.16,'triangle',.2,note(g.streak-1)*1.5);if(n>1)tone(note(g.streak+2),.2,'sine',.14,note(g.streak+2),.07);if(mult(g.streak)>mult(g.streak-1)){tone(660,.1,'square',.05,660,.1);tone(990,.18,'square',.05,990,.19)}}
+ if(what=='gold'){drop(b,'hit');ring(b.x,b.y,1);pop(b,'Gold! +50','big');[0,1,2,3].forEach(i=>tone(660*1.26**i,.25,'sine',.14,660*1.26**i,i*.07))}
+ if(what=='oops'){drop(b,'oops');pop(b,'That one matched!','bad');shake();tone(180,.3,'sawtooth',.1,80)}
+ if(what=='fled'){b.el?.remove();pop({x:b.x,y:110},'A fake got away!','bad');shake();tone(300,.35,'sawtooth',.08,90)}
+ if(what=='away')b.el?.remove();
+ if(what=='over')return ending(g);
+ hud(g)}
+const say=t=>{$('#say').textContent=t};
+function hud(g){$('#score').textContent=g.score;$('#lives').textContent='♥'.repeat(g.lives)+'♡'.repeat(3-g.lives);$('#lives').setAttribute('aria-label',g.lives+' lives');const m=mult(g.streak);$('#mult').textContent='×'+m;$('#mult').style.visibility=m>1?'visible':'hidden'}
+function place(b){b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${(Math.sin(b.ph+b.age*2.1)*7).toFixed(1)}deg)`}
+let last=0,aim=null,tick=0;
+function frame(now){if(!G||G.over||calm)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(G,dt);if(G.over)return;
+ G.list.forEach(b=>{place(b);b.el.classList.toggle('aim',b===aim)});$('#bar').style.transform=`scaleX(${1-G.t/RUN})`;
+ if(G.t>RUN-10&&Math.ceil(RUN-G.t)!=tick){tick=Math.ceil(RUN-G.t);tone(520,.05,'square',.04)}
+ requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+function clear(){field.querySelectorAll('.b,.pop,.ring').forEach(e=>e.remove());$('#still').innerHTML='';aim=null}
 
+/* First seconds: three butterflies, one plain fake, no clock, nothing to lose. */
+let warm=null;
+function warmup(){clear();size();document.body.classList.remove('calm');$('#hud').hidden=$('#sky').hidden=true;$('#end').hidden=true;
+ say('Tap the butterfly whose wings don’t match.');
+ const easy=real.filter(b=>b.d<.05),f=one(fake.slice(-400)),at=Math.floor(rnd()*3),R=Math.min(W/2-S*.6,190);
+ warm=[0,1,2].map(i=>{const b={k:i==at?f:one(easy),x:W/2+[-R*.8,R*.8,0][i],y:H*[.42,.46,.68][i],ph:i*2,age:0};b.el=document.createElement('button');b.el.className='b';b.el.innerHTML=art(b.k);b.el.setAttribute('aria-label',label(b.k,i));field.append(b.el);place(b);b.el.onclick=e=>{if(e.detail===0)warmTap(b)};return b})}
+function warmTap(b){if(!warm)return;wake();if(!b.k.fake){pop(b,'These wings match');b.el.classList.remove('oops');tone(240,.12,'sine',.08);return}
+ const w=warm;warm=null;drop(b,'hit');ring(b.x,b.y);pop(b,'Got it!','big');tone(note(2),.16,'triangle',.2,note(5));say(calm?'Find the fake each time. Leave the matching ones.':'Catch the fakes before they fly away!');
+ setTimeout(()=>{w.forEach(q=>q.el.remove());start()},reduced?900:1500)}
+function start(){clear();size();$('#end').hidden=true;$('#hud').hidden=false;document.body.classList.toggle('calm',calm);G=newRun();hud(G);tick=0;
+ if(calm){say('Tap the fake.');return round()}
+ $('#sky').hidden=false;setTimeout(()=>{if(G&&G.t<3)say('')},700);field.focus({preventScroll:true});last=performance.now();requestAnimationFrame(frame)}
+
+/* The still version: six butterflies, one fake, no clock. */
+const ROUNDS=15,words=h=>h.map(v=>Math.round(v*9)).join(' '),label=(k,i)=>`Butterfly ${i+1}. Left wing ${words(k.l)}. Right wing ${words(k.r)}.`;
+function round(){const g=G,box=$('#still');if(g.step>=ROUNDS)return finish(g,'time');g.step++;const cols=W>700?3:2;box.style.setProperty('--c',cols);
+ const f=fakeNear(lerp(.8,.48,(g.step-1)/(ROUNDS-1))),at=Math.floor(rnd()*6),used=new Set();box.innerHTML='';
+ for(let i=0;i<6;i++){let k=f;if(i!=at)do k=one(real);while(used.has(k.id));used.add(k.id);const e=document.createElement('button');e.className='b';e.innerHTML=art(k);e.setAttribute('aria-label',label(k,i));box.append(e);
+  e.onclick=()=>{if(g.over||e.disabled||box.dataset.done==g.step)return;wake();const r=e.getBoundingClientRect(),b={k,x:r.left+S/2,y:r.top+S/2,el:e};
+   if(k.fake){box.dataset.done=g.step;b.y=H;const el=b.el;b.el=null;g.streak++;const p=10*mult(g.streak);g.score+=p;g.caught.push(k.id);g.top=Math.max(g.top,g.streak);el.classList.add('aim');b.y=r.top+S/2;pop(b,'+'+p,'big');tone(note(g.streak-1),.16,'triangle',.2);hud(g);say(`Caught ${g.step} of ${ROUNDS}.`);setTimeout(()=>{if(G===g&&!g.over)round();box.querySelector('.b')?.focus({preventScroll:true})},800)}
+   else{e.disabled=true;e.style.opacity=.4;g.lives--;g.streak=0;g.miss={b,why:'real'};pop(b,'That one matched!','bad');tone(180,.3,'sawtooth',.1,80);hud(g);if(!g.lives)finish(g,'lives')}}}}
+
+/* Pointer picks the nearest butterfly; arrows move a ring, space catches. */
+const at=(list,x,y)=>list.filter(b=>!b.dead).map(b=>[Math.hypot(b.x-x,b.y-y),b]).sort((a,b)=>a[0]-b[0]).find(p=>p[0]<S*.62)?.[1];
+field.addEventListener('pointerdown',e=>{if(e.button)return;wake();if(warm){const b=at(warm,e.clientX,e.clientY);if(b)warmTap(b)}else if(G&&!G.over&&!calm){const b=at(G.list,e.clientX,e.clientY);if(b)hit(G,b)}});
+addEventListener('keydown',e=>{if(!G||G.over||calm||warm)return;const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],L=G.list.filter(b=>!b.dead&&b.y<H);if(!L.length)return;
+ if(aim?.dead||!L.includes(aim))aim=null;
+ if(v){e.preventDefault();if(!aim)return aim=L.sort((a,b)=>a.y-b.y)[0];aim=L.filter(b=>b!==aim).map(b=>{const x=b.x-aim.x,y=b.y-aim.y,f=x*v[0]+y*v[1];return[f>8?f+2*Math.abs(x*v[1]+y*v[0]):1e9,b]}).sort((a,b)=>a[0]-b[0]).find(p=>p[0]<1e9)?.[1]||aim}
+ if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();wake();if(aim){const b=aim;aim=null;hit(G,b)}}});
+
+/* After the run. */
+const SHELF=[['Near-perfect fakes',b=>b.fake&&b.d<.52],['Sly fakes',b=>b.fake&&b.d>=.52&&b.d<.65],['Clumsy fakes',b=>b.fake&&b.d>=.65]];
+const small=k=>art(k).replace('<svg','<svg role="presentation"');
+function ending(g){const key=calm?'best.still':'best',best=load(key,0),runs=load('runs',0)+1,pins=new Set(load('pins',[])),fresh=new Set(g.caught.filter(i=>!pins.has(i)));g.caught.forEach(i=>pins.add(i));save('pins',[...pins]);save('runs',runs);
+ if(calm&&!pending&&(runs==2||rnd()<.4)){g.gold=true;pending=one(D.gold.map((_,i)=>'g'+i))}save('pending',pending);
+ if(g.score>best)save(key,g.score);[0,1,2,3].forEach(i=>tone([523,494,440,392][i]*(g.score>best?1+i*.4:1),.2,'triangle',.12,undefined,.25+i*.11));
+ const line=!best?'Your first score. Beat it!':g.score>best?`New best! ${g.score-best} more than before.`:g.score==best?'Level with your best!':`${best-g.score+1} more beats your best.`;
+ const m=g.miss,why=g.over=='time'?(calm?`You finished all ${ROUNDS}!`:'You lasted the full minute!'):m.why=='fled'?'This fake got away.':'This one matched.';
+ const wait=calm||reduced?0:650;
+ setTimeout(()=>{clear();$('#hud').hidden=true;$('#sky').hidden=true;say('');$('#end').hidden=false;$('#end').scrollTop=0;results({g,line,why,fresh,pins,runs})},wait)}
+function results(r){const{g,line,why,fresh,pins,runs}=r,shown=g.caught.slice(-7),star=g.miss?.b.k.fake?g.miss.b.k:kinds[g.caught.at(-1)]||one(real),first=runs==1,sly=g.caught.map(i=>kinds[i]).sort((a,b)=>a.d-b.d)[0];
+ $('#end>div').innerHTML=`<h1 tabindex="-1">${g.score}</h1><div class="best">${line}</div>
+ <div class="row" style="align-items:center;margin:6px 0">${g.over=='lives'?`<span>${why}</span>${small(g.miss.b.k)}`:`<span>${why}${g.bonus?` +${g.bonus} for lives left.`:''}</span>`}</div>
+ ${g.caught.length?`<div class="row">${shown.map(i=>small(kinds[i])).join('')}</div><p>${g.caught.length} caught, ${fresh.size} new. You have ${pins.size} of ${fake.length.toLocaleString('en')}.</p>`:''}
+ <div id="extra"></div>
+ <button class="txt" id="col">My collection</button><button class="txt" id="mode">${calm?'Play the fast game':'Play without a clock'}</button>
+ <details><summary>What is real here?</summary>${about()}</details><button class="go" id="again">One more go</button>`;
+ pending?goldCard():twist(first?star:sly||star,first);
+ const ready=performance.now()+(calm?0:500),ok=f=>()=>{if(performance.now()>ready){wake();f()}};
+ $('#again').onclick=ok(start);$('#col').onclick=ok(()=>collection(r));$('#mode').onclick=ok(()=>{calm=!calm;save('calm',calm);start()});
+ $('#end h1').focus({preventScroll:true})}
+function twist(k,first){const t=first||!k.fake?'Every butterfly was two real brain cells of a fly.':`Your slyest catch: ${Math.round(k.d*100)}% different.`;$('#extra').innerHTML=`<div class="panel"><h2>${t}</h2><div id="stage">${art(k,true).replace('<svg','<svg height="200"')}</div><p>${first||!k.fake?'One':'Two real brain cells of a fly: one'} from the left side, one from the right. Each line is a kind of cell it connects to. ${k.fake?'This fake joined two different kinds of cell.':'Here both are the same kind of cell.'}</p></div>`;
+ setTimeout(()=>$('#stage')?.classList.add('cells'),reduced?0:first?1100:500)}
+function goldCard(){const id=pending,k=kinds[id],flip=rnd()<.5,o=flip?[1,0]:[0,1],box=$('#extra');
+ box.innerHTML=`<div class="panel"><h2>Your golden butterfly has a twin. Which way do their wings belong?</h2><div class="two">${o.map((w,i)=>`<button class="pick" data-w="${w}" aria-label="${'AB'[i]}. ${k.ways[w].map((b,j)=>label(b,j)).join(' ')}">${k.ways[w].map(b=>small(b)).join('')}<span>${'AB'[i]}</span></button>`).join('')}</div><p>These are real brain cells of a fly, and nobody knows the answer.</p><button class="txt" data-w="2">I can’t tell</button></div>`;
+ const t0=performance.now();box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(performance.now()-t0<500)return;wake();const w=+b.dataset.w,log=load('gold',[]);log.push({id,names:k.names,cells:k.cells,dataset:D.dataset,answer:['as published','swapped','cannot tell'][w],shown_first:o[0]?'swapped':'as published',seconds:Math.round((performance.now()-t0)/100)/10,date:new Date().toISOString()});save('gold',log);pending=null;save('pending',null);
+  [0,1,2].forEach(i=>tone(660*1.26**i,.25,'sine',.14,660*1.26**i,i*.07));const n=new Set(log.map(a=>a.id)).size;
+  box.innerHTML=`<div class="panel"><h2 tabindex="-1">Pinned in gold. ${n} of ${D.gold.length}.</h2><div class="row">${k.ways[w%2].map(b=>small(b)).join('')}</div><p>Thank you for looking. There is no right or wrong here: the cells are ${k.names[0]} and ${k.names[1]}, and which wings belong together is an open question.</p></div>`;box.querySelector('h2').focus({preventScroll:true})})}
+function collection(r){const pins=load('pins',[]).map(i=>kinds[i]).filter(Boolean),gold=[...new Set(load('gold',[]).map(a=>a.id))].map(i=>kinds[i]).filter(Boolean);
+ $('#end>div').innerHTML=`<h2 tabindex="-1" style="font-size:32px;margin-top:10px">My collection</h2><h2>Golden: ${gold.length} of ${D.gold.length}</h2><div class="shelf">${gold.map(small).join('')}</div>${SHELF.map(([n,f])=>{const a=pins.filter(f);return`<h2>${n}: ${a.length} of ${fake.filter(f).length.toLocaleString('en')}</h2><div class="shelf">${a.slice(-40).reverse().map(small).join('')}</div>`}).join('')}<p>Kept on this device only.</p><button class="txt" id="back">Back to my score</button><button class="go" id="again">One more go</button>`;
+ $('#end').scrollTop=0;$('#again').onclick=start;$('#back').onclick=()=>results(r);$('#end h2').focus({preventScroll:true})}
+const about=()=>`<p>Each wing is one real cell from MaleCNS v1.0, a published map of one male fruit fly’s brain and nerve cord (CC BY 4.0, <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>). It shows the cell’s connections, not its shape: eight kinds of partner cell, each longer for a bigger share of connections. We chose which eight to show so that some fakes are easy and some hard. Colours mean nothing.</p>
+<p>A matching butterfly has the left and the right cell that carry one name. We made the fakes, from two look-alike names. How hard a fake is, is a number: the part of the two wings that does not overlap, after a slight blur, because that is what an eye notices. Matching ones here are at most ${Math.round(100*Math.max(...real.map(b=>b.d)))}%, fakes at least ${Math.round(100*fake[0].d)}%. We left out everything in between, so the real map is less tidy than this.</p>
+<p>Golden ones are different. For some, our check of the map suggests that two names may be swapped. Others only look odd. We do not tell you which is which, because we do not know the true answer for any of them. Your answers stay on this device. Nobody receives them, and one person’s answer is not evidence.</p>`;
+const icon=()=>{$('#mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');$('#mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q2 3 0 6M20 6.500q4 5.500 0 11"/>'}</svg>`};
+$('#mute').onclick=()=>{muted=!muted;save('mute',muted);icon()};icon();
+let w0=innerWidth;addEventListener('resize',()=>{size();if(warm&&innerWidth!=w0)warmup();w0=innerWidth});
+warmup();
 </script>
 </body>
 </html>

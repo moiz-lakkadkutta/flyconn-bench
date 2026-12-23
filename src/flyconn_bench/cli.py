@@ -11,50 +11,36 @@ from flyconn.data.store import Store
 
 from flyconn_bench.export import export_store
 from flyconn_bench.matching import SideMatcher, load_matrix, match_all
-from flyconn_bench.rounds import build_rounds, write_game
 from flyconn_bench.rush import build_rush, write_rush
 from flyconn_bench.slices import parse_slice
-from flyconn_bench.swaps import SwapFinder, build_next, write_next
+from flyconn_bench.swaps import SwapFinder, find_swaps, write_swaps
 from flyconn_bench.upload import plan_upload
 from flyconn_bench.verify import verify_export
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
 
-@app.command()
-def game(
-    folder: Annotated[Path, typer.Argument(help="Game folder holding template.html")] = Path(
-        "games/name-that-neuron"
-    ),
-    ref: Annotated[str, typer.Option(help="Dataset reference")] = "malecns@1.0",
-    matches: Annotated[
-        Path, typer.Option(help="Saved matches; computed (minutes) if missing")
-    ] = Path("exports/matches-malecns-1.0.parquet"),
-    workers: Annotated[int, typer.Option(help="Processes for matching")] = 6,
-) -> None:
-    """Build Name That Neuron: match both sides of the brain, pick rounds, write index.html."""
+Matches = Annotated[Path, typer.Option(help="Saved matches; computed (minutes) if missing")]
+Reference = Annotated[str, typer.Option(help="Dataset reference")]
+MATCHES = Path("exports/matches-malecns-1.0.parquet")
+GAME = Path("games/name-that-neuron")
+
+
+def _finder(ref: str, matches: Path, workers: int = 6) -> SwapFinder:
     if not matches.exists():
         matches.parent.mkdir(parents=True, exist_ok=True)
         match_all(ref, workers).to_parquet(matches)
-    data = build_rounds(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
-    typer.echo(f"wrote {write_game(data, folder)} with {len(data['rounds'])} rounds")
+    return SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
 
 
 @app.command()
-def rush(
-    folder: Annotated[Path, typer.Argument(help="Game folder holding template-rush.html")] = Path(
-        "games/name-that-neuron"
-    ),
-    ref: Annotated[str, typer.Option(help="Dataset reference")] = "malecns@1.0",
-    matches: Annotated[Path, typer.Option(help="Matches saved by the game command")] = Path(
-        "exports/matches-malecns-1.0.parquet"
-    ),
+def game(
+    folder: Annotated[Path, typer.Argument(help="Game folder holding template.html")] = GAME,
+    ref: Reference = "malecns@1.0",
+    matches: Matches = MATCHES,
 ) -> None:
-    """Build rush.html, the butterfly game, from look-alike cell types."""
-    if not matches.exists():
-        raise typer.BadParameter(f"{matches} is missing; run the game command first")
-    finder = SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
-    store = Store.open(ref).root
+    """Build Catch the fakes: write index.html from look-alike cell types."""
+    finder, store = _finder(ref, matches), Store.open(ref).root
     data = build_rush(finder, store / "edges.parquet", store / "neurons.parquet")
     out = write_rush(data, folder)
     typer.echo(f"{len(data['pairs'])} pairs, {len(data['gold'])} golden; wrote {out}")
@@ -62,22 +48,16 @@ def rush(
 
 @app.command()
 def swaps(
-    folder: Annotated[Path, typer.Argument(help="Game folder holding template-next.html")] = Path(
-        "games/name-that-neuron"
-    ),
-    ref: Annotated[str, typer.Option(help="Dataset reference")] = "malecns@1.0",
-    matches: Annotated[Path, typer.Option(help="Matches saved by the game command")] = Path(
-        "exports/matches-malecns-1.0.parquet"
-    ),
+    folder: Annotated[Path, typer.Argument(help="Folder for the table")] = GAME / "data",
+    ref: Reference = "malecns@1.0",
+    matches: Matches = MATCHES,
 ) -> None:
-    """List cell types whose left/right names look swapped, and build next.html from them."""
-    if not matches.exists():
-        raise typer.BadParameter(f"{matches} is missing; run the game command first")
-    finder = SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
-    store = Store.open(ref).root
-    data, table = build_next(finder, store / "edges.parquet", store / "neurons.parquet")
-    out = write_next(data, table, folder)
-    typer.echo(f"{len(table)} suspected swaps in {data['pairs']} pairs; wrote {out}")
+    """List cell types whose left/right names look swapped."""
+    finder, store = _finder(ref, matches), Store.open(ref).root
+    judged, table = find_swaps(finder, store / "edges.parquet", store / "neurons.parquet")
+    typer.echo(
+        f"{len(table)} suspected swaps in {judged} pairs; wrote {write_swaps(table, folder)}"
+    )
 
 
 @app.command()

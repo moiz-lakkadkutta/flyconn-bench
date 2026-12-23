@@ -1,9 +1,9 @@
-"""Data for rush.html: butterflies whose two wings are a left and a right cell.
+"""Data for Catch the fakes: butterflies whose two wings are a left and a right cell.
 
 A real butterfly has the two cells of one type; a fake has cells of two look-alike types.
 ``wing_difference`` is the difficulty number: fold one wing onto the other, blur slightly, and
 take the area that does not overlap as a share of all they cover (0 same, 1 nothing shared).
-rush.html draws the wings from the same outline.
+The page draws the wings from the same outline.
 """
 
 from __future__ import annotations
@@ -139,7 +139,7 @@ def build_rush(
 
 
 def write_rush(data: dict[str, Any], folder: Path) -> Path:
-    page = (folder / "template-rush.html").read_text()
-    out = folder / "rush.html"
+    page = (folder / "template.html").read_text()
+    out = folder / "index.html"
     out.write_text(page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
     return out

@@ -1,4 +1,4 @@
-"""Left/right matching and game rounds on a small synthetic brain."""
+"""Left/right matching and the game's data, on a small synthetic brain."""
 
 from __future__ import annotations
 
@@ -12,18 +12,8 @@ from flyconn.compare.scoring import score
 from flyconn.graph.matrix import ConnectivityMatrix
 
 from flyconn_bench.matching import SideMatcher
-from flyconn_bench.rounds import (
-    build_rounds,
-    fair,
-    first_clue_settles,
-    fit,
-    good_opener,
-    practice,
-    simple,
-    write_game,
-)
-from flyconn_bench.rush import placed, wing_difference
-from flyconn_bench.swaps import is_suspect, strength, swap_margin
+from flyconn_bench.rush import placed, wing_difference, write_rush
+from flyconn_bench.swaps import is_suspect, strength, swap_margin, write_swaps
 
 N_TYPES = 30
 
@@ -67,82 +57,20 @@ def test_swapped_labels_are_found(matcher: SideMatcher) -> None:
     assert (matcher.match_type("T05")["label_rank"] == 1).all()
 
 
-def test_rounds_describe_the_data(matcher: SideMatcher, tmp_path: Path) -> None:
-    matches = pd.concat([matcher.match_type(t) for t in matcher.queries], ignore_index=True)
-    d = build_rounds(matcher, matches, n=10)
-    assert d["rounds"]
-    meta = matcher.matrix.meta.reset_index(drop=True)
-    w = matcher.matrix
-    for r in d["rounds"]:
-        assert len(set(r["lineup"])) == 4
-        row = int(w.index_of(np.array([r["neuron_id"]]))[0])
-        assert meta["cell_type"][row] == r["lineup"][r["label"]]
-        assert meta["side"][row] == "right"
-        assert not {c["partner"] for c in r["clues"]} & set(r["lineup"])
-        assert (r["kind"] in {"easy", "hard"}) == (r["label"] == r["computer"])
-        assert fair(r)
-        assert all(max(c["s"]) > 0 for c in r["clues"])
-        for c in r["clues"]:  # recompute each mystery-cell share from the raw matrix
-            weights = w.weights[row] if c["way"] == "out" else w.weights[:, row].T
-            v = np.asarray(weights.toarray(), dtype=float).ravel()
-            share = v[(meta["cell_type"] == c["partner"]).to_numpy()].sum() / v.sum()
-            assert c["x"] == pytest.approx(share, abs=1e-4)
-    assert d == build_rounds(matcher, matches, n=10)  # same seed, same game
+def test_game_page_holds_the_data(tmp_path: Path) -> None:
+    d = {"pairs": [["A", "B", "00"]], "gold": []}
     (tmp_path / "template.html").write_text("<script>const D=/*DATA*/;</script>")
-    page = write_game(d, tmp_path).read_text()
-    assert json.loads(page.removeprefix("<script>const D=").removesuffix(";</script>")) == d
+    page = write_rush(d, tmp_path)
+    assert page.name == "index.html"
+    text = page.read_text().removeprefix("<script>const D=").removesuffix(";</script>")
+    assert json.loads(text) == d
 
 
-def test_fit_fair_and_opener() -> None:
-    r = {
-        "label": 0,
-        "lineup": ["a", "b", "c", "d"],
-        "clues": [{"x": 0.5, "s": [0.4, 0.45, 0.0, 0.0]}, {"x": 0.3, "s": [0.3, 0.1, 0.3, 0.3]}],
-    }
-    assert fit(r) == pytest.approx([0.2, 0.1 + 2 / 3, 1.0, 1.0])
-    assert fit(r, 1) == pytest.approx([0.2, 0.1, 1.0, 1.0])
-    assert fair(r)
-    assert not first_clue_settles(r)
-    assert not good_opener(r)  # two of the shapes are empty
-    r["clues"][0]["s"] = [0.5, 0.3, 0.2, 0.1]
-    assert good_opener(r)
-    r["clues"] = [{"x": 0.5, "s": [0.48, 0.5, 0.0, 0.0]}]
-    assert not fair(r)
-
-
-def test_practice_needs_a_plain_match() -> None:
-    r = {
-        "neuron_id": 7,
-        "label": 1,
-        "lineup": ["empty", "twin", "b", "c"],
-        "clues": [{"x": 0.2, "s": [0.0, 0.2, 0.05, 0.08]}] * 8,
-        "size": {"x": 100, "s": [1, 2, 3, 4]},
-    }
-    p = practice(r)
-    assert p is not None
-    assert p["lineup"] == ["twin", "b", "c"]
-    assert p["label"] == 0
-    assert p["size"]["s"] == [2, 3, 4]
-    r["clues"] = [{"x": 0.2, "s": [0.0, 0.1, 0.05, 0.08]}] * 8
-    assert practice(r) is None
-
-
-def test_simple_rounds_are_clear_and_literal_pairs() -> None:
-    r = {
-        "neuron_id": 7,
-        "label": 0,
-        "computer": 0,
-        "lineup": ["twin", "a", "b", "many"],
-        "clues": [{"x": 0.2, "s": [0.19, 0.06, 0.08, 0.2]}] * 8,
-        "size": {"x": 100, "s": [1, 2, 3, 4]},
-    }
-    pairs = {"twin", "a", "b"}
-    e = simple(r, pairs)
-    assert e is not None
-    assert (e["lineup"], e["label"], e["computer"]) == (["twin", "b", "a"], 0, 0)
-    assert simple(r, {"twin", "a"}) is None
-    r["clues"] = [{"x": 0.2, "s": [0.1, 0.09, 0.08, 0.2]}] * 8
-    assert simple(r, pairs) is None  # too close to call by eye
+def test_swap_table_keeps_shape_verdicts(tmp_path: Path) -> None:
+    (tmp_path / "swap-shapes.csv").write_text("x,y,shape,shape_note\nA,B,cannot tell,\n")
+    table = pd.DataFrame({"x": ["A", "C"], "y": ["B", "D"], "margin": [0.2, 0.1]})
+    out = pd.read_csv(write_swaps(table, tmp_path))
+    assert out["shape"].tolist() == ["cannot tell", "not checked"]
 
 
 def test_swap_margin_finds_exchanged_names() -> None:
