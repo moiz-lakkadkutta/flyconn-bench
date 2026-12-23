@@ -28,7 +28,7 @@ REQUIRED_SECTIONS: tuple[str, ...] = (
     "## Licence",
     "## Citation",
     "## Edge thresholds",
-    "## Neurotransmitter predictions are predictions",
+    "## Neurotransmitter labels: known and predicted",
     "## Caveats",
     "## Provenance",
     "## How to load",
@@ -42,13 +42,28 @@ REQUIRED_METADATA: tuple[str, ...] = (
 )
 
 NT_CAVEAT = (
-    "Neurotransmitter columns (`nt_pred`, `nt_conf`, `nt_p_*`) are **classifier predictions** "
-    "made from EM images (the Eckstein et al. 2024 lineage), not measurements. They can be "
-    "systematically wrong for whole cell classes. Do not use them as ground-truth labels; "
-    "`nt_known`, where filled, carries the source's own known-transmitter annotation. "
-    "Which classes exist differs per dataset (3 in MANC, 6 in FlyWire, 7 in MaleCNS, 8 in BANC); "
-    "absent classes are null, not zero evidence."
+    "`nt_p_*`, where filled, are **classifier predictions** made from EM images (the Eckstein et "
+    "al. 2024 lineage), not measurements. They can be systematically wrong for whole cell "
+    "classes. Which classes exist differs per dataset (3 in MANC, 6 in FlyWire, 7 in MaleCNS, "
+    "8 in BANC); absent classes are null, not zero evidence."
 )
+
+NT_PRED_PREDICTED = (
+    "`nt_pred` and `nt_conf` are classifier predictions too. Do not use them as ground truth."
+)
+
+DATASET_NT: Mapping[str, str] = {
+    "malecns": (
+        "**`nt_pred` mixes known and predicted labels.** It is the source's `consensus_nt`: the "
+        "known transmitter where the source lists one (`nt_known`, assigned per cell type from "
+        "experiments or literature), otherwise a prediction. So where `nt_known` is filled, "
+        "`nt_pred` repeats it and is not a prediction; where it is null, `nt_pred` is a "
+        "prediction only. Never score `nt_pred` against `nt_known`: they agree by construction. "
+        "`nt_conf` is always the image classifier's confidence, and is null where a known label "
+        "overrode it."
+    ),
+}
+"""What ``nt_pred`` holds, for datasets where it is not purely a prediction."""
 
 GENERAL_CAVEATS: tuple[str, ...] = (
     "A connectome is wiring. It carries no measured activity, and edge weights are synapse "
@@ -264,9 +279,11 @@ def render_card(spec: DatasetSpec, provenance: Mapping[str, Any], result: Export
         *thresholds,
         *(["", *slice_lines] if slice_lines else []),
         "",
-        "## Neurotransmitter predictions are predictions",
+        "## Neurotransmitter labels: known and predicted",
         "",
         NT_CAVEAT,
+        "",
+        DATASET_NT.get(spec.name, NT_PRED_PREDICTED),
         *(
             ["", "Filled in this snapshot (non-null neurons):", "", *fill_lines]
             if fill_lines

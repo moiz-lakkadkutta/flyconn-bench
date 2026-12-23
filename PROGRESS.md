@@ -2,6 +2,47 @@
 
 Read `PLAN.md` for scope. Newest entry first.
 
+## 2026-12-23: Catch the fakes is now the game (branch `feat/name-that-neuron`)
+
+- The owner chose to keep Catch the fakes. It is now `index.html`, built by `flyconn-bench game`.
+- The moth quiz and "Mixed-up twins", with `rounds.py`, their templates and data, are removed. Git history has them (a00a881).
+- `flyconn-bench swaps` now only writes the table. Page and table are byte-identical to the previous build.
+
+## 2026-12-23: Name That Neuron, rough playable version (branch `feat/name-that-neuron`)
+
+The pages described here were removed later the same day; see above.
+
+- Card fix: the MaleCNS card called every transmitter label a prediction. 85,484 of 166,700 neurons
+  have `nt_known`, and `nt_pred` (the source's consensus) repeats it there. The image classifier's own
+  per-neuron call matches the known label for 88.6 % of them. `exports/` still holds the old card:
+  re-export before any upload.
+- `matching.py`: flyconn's partner-profile classifier, left against right inside MaleCNS, for all
+  146,801 typed cells with a counterpart type. Same answers as flyconn (test, and 1,324 real cells).
+- `rounds.py`, `flyconn-bench game`: picks 30 rounds and writes `games/name-that-neuron/index.html`
+  (self-contained, no FlyWire data). Design: `docs/name-that-neuron.md`.
+- On the 59,185 right-side cells with >= 300 counted synapses the classifier agrees with the
+  published type for 96.4 %. Labels may be partly based on wiring, so this can be inflated.
+- UI rebuilt as a folding moth (owner's pick after a design canvas and a simulated-player test; see the
+  design page). Fonts Marcellus and Mulish are embedded (`fonts.css`, SIL OFL 1.1).
+- Playtest findings fixed (`docs/playtests/`, summary in the design page); all 30 cells replayed.
+- Opening story and practice round for newcomers added (design page, last section). Passed the hub's
+  comprehension test; five bridge rounds then added (one new rule each).
+  Outsider playthrough fixed: gentler round 3, one score, plainer words, larger choices, real names in the full game.
+- Next: the owner's Gate A answer. Then the ambiguous-match table, review, and Gate B.
+
+## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)
+
+- Pin moved to `flyconn>=0.5.1,<0.6` (0.5.1: BANC v888 metadata re-pin).
+- Stores rebuilt at level `weights` into a bench-only cache, `FLYCONN_CACHE=.cache/flyconn`
+  (gitignored), so other sessions' stores are not overwritten; `raw/malecns/1.0` and
+  `raw/banc/888` there are symlinks to the existing downloads (all files matched their SHA-256,
+  nothing re-downloaded). MaleCNS: 34 s, 4.4 GB peak; BANC: 7 s, 2.8 GB peak.
+- Exports re-made; row counts identical to 2026-10-24. `flyconn-bench upload` dry run now says
+  **ready** for both (nothing uploaded). `nt_p_*` still empty (level `weights`); including
+  nt_probs is still open.
+- Correction (2026-12-23): PR #1 was already merged on 2026-11-28. GitHub Actions still
+  never runs in this repo; the gate is `scripts/check.sh` plus `act` locally.
+
 ## 2026-10-25: upload gate, dry run only (branch `m1-upload-gate`, PR into `main`)
 
 - GitHub remote is live (https://github.com/moiz-lakkadkutta/flyconn-bench, public, created by

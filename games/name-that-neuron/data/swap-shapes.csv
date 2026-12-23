@@ -1,0 +1,8 @@
+x,y,shape,shape_note
+SMP002,SMP004,leans to a swap (moderate),not proof; same rule called a swap in 2 of 49 hard controls; shape and wiring are linked
+SMP555,SMP556,leans to a swap (moderate),not proof; same rule called a swap in 2 of 49 hard controls; shape and wiring are linked
+SMP538,SMP599,"leans to a swap (moderate, fragile)",not proof; rests on a few branches; also a close call in wiring
+CB1287,MBON34,cannot tell,not a clearance; both CB1287 cells are only roughly traced in the release
+GNG450,GNG451,cannot tell,not a clearance
+SMP236,SMP242,cannot tell,not a clearance; three of the four cells are only roughly traced in the release
+SMP579,SMP583,cannot tell,not a clearance

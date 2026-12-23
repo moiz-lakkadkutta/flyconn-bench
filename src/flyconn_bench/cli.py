@@ -5,15 +5,59 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
+import pandas as pd
 import typer
 from flyconn.data.store import Store
 
 from flyconn_bench.export import export_store
+from flyconn_bench.matching import SideMatcher, load_matrix, match_all
+from flyconn_bench.rush import build_rush, write_rush
 from flyconn_bench.slices import parse_slice
+from flyconn_bench.swaps import SwapFinder, find_swaps, write_swaps
 from flyconn_bench.upload import plan_upload
 from flyconn_bench.verify import verify_export
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
+
+
+Matches = Annotated[Path, typer.Option(help="Saved matches; computed (minutes) if missing")]
+Reference = Annotated[str, typer.Option(help="Dataset reference")]
+MATCHES = Path("exports/matches-malecns-1.0.parquet")
+GAME = Path("games/name-that-neuron")
+
+
+def _finder(ref: str, matches: Path, workers: int = 6) -> SwapFinder:
+    if not matches.exists():
+        matches.parent.mkdir(parents=True, exist_ok=True)
+        match_all(ref, workers).to_parquet(matches)
+    return SwapFinder(SideMatcher.build(load_matrix(ref), "left"), pd.read_parquet(matches))
+
+
+@app.command()
+def game(
+    folder: Annotated[Path, typer.Argument(help="Game folder holding template.html")] = GAME,
+    ref: Reference = "malecns@1.0",
+    matches: Matches = MATCHES,
+) -> None:
+    """Build Catch the fakes: write index.html from look-alike cell types."""
+    finder, store = _finder(ref, matches), Store.open(ref).root
+    data = build_rush(finder, store / "edges.parquet", store / "neurons.parquet")
+    out = write_rush(data, folder)
+    typer.echo(f"{len(data['pairs'])} pairs, {len(data['gold'])} golden; wrote {out}")
+
+
+@app.command()
+def swaps(
+    folder: Annotated[Path, typer.Argument(help="Folder for the table")] = GAME / "data",
+    ref: Reference = "malecns@1.0",
+    matches: Matches = MATCHES,
+) -> None:
+    """List cell types whose left/right names look swapped."""
+    finder, store = _finder(ref, matches), Store.open(ref).root
+    judged, table = find_swaps(finder, store / "edges.parquet", store / "neurons.parquet")
+    typer.echo(
+        f"{len(table)} suspected swaps in {judged} pairs; wrote {write_swaps(table, folder)}"
+    )
 
 
 @app.command()
