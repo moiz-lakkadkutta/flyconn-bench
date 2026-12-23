@@ -5,140 +5,192 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Name That Neuron</title>
 <style>
-:root{--night:#123629;--bed:#1b4a39;--line:#3c6f5b;--paper:#f3f7ea;--dim:#b9d1c0;--sun:#ffd23f;--rose:#ff7a6b}
+/*FONTS*/
+#intro{max-width:96ch}
+.aside.hint{left:23%;width:23%;text-align:center}
+:root{--dusk:#2a2c60;--wing:#bce8c6;--hind:#f6b884;--vein:#7a2448;--pale:#f1f5e6;--extra:#ff7fb0;--rule:#6a6ea8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--night);color:var(--paper);font:18px/1.45 "Gill Sans","Gill Sans Nova",Calibri,"Trebuchet MS",sans-serif}
-main{max-width:1080px;margin:auto;padding:24px 24px 56px}
-h1{font-size:clamp(34px,5vw,56px);line-height:1;letter-spacing:-.01em;margin:0 0 10px}
+body{margin:0;background:var(--dusk);color:var(--pale);font:500 17px/1.45 Mulish,"Avenir Next",sans-serif}
+main{max-width:1240px;margin:auto;padding:20px 32px 48px}
+h1,h2,.verdict{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4vw,46px)}
 h2{font-size:26px;margin:0 0 8px}
-p{margin:0 0 10px;max-width:62ch}
-button{font:inherit;font-weight:600;color:var(--night);background:var(--paper);border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:hover:not(:disabled){background:var(--sun)}
-button:disabled{opacity:.4;cursor:default}
-button.quiet{background:none;color:var(--paper);text-decoration:underline;padding:8px 0}
-button.quiet:hover{background:none;color:var(--sun)}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-.bar{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;margin:14px 0 6px}
-.asks{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.grid{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));align-items:start}
-.grid>*{padding:6px 4px;text-align:center}
-.flower{align-self:stretch}.flower svg{display:block;width:100%;max-width:190px;margin:auto;overflow:visible}
-.mystery{background:var(--bed)}
-.grid .flower.mystery{border-radius:16px 16px 0 0}
-.who{font-weight:700}
-.tag{display:block;font-size:15px;color:var(--sun);font-weight:600}
-.name{overflow-wrap:anywhere}.flower .name{display:block}
-.lab{text-align:left!important;font-size:16px;line-height:1.2;display:flex;gap:8px;align-items:center}
-.lab svg{flex:none}
-.val{font-variant-numeric:tabular-nums;border-top:1px solid var(--line);align-self:stretch;display:flex;align-items:center;justify-content:center}
-.lab.val{justify-content:flex-start}
-.petal{transform-box:view-box;transform-origin:100px 100px;animation:grow .5s cubic-bezier(.2,1.3,.5,1) both}
-@keyframes grow{from{transform:scale(.05)}}
-.old .petal{animation:none}
-#say{min-height:2.4em}#next{margin-bottom:14px}
-#say b{color:var(--sun)}
-.end{background:var(--bed);border-radius:16px;padding:24px;margin:20px 0}
-.score{font-size:32px;font-weight:700;margin:0 0 8px}
-.end li{margin:4px 0}
-section{border-top:1px solid var(--line);margin-top:36px;padding-top:24px}
-a{color:var(--sun)}
+p{margin:0 0 10px;max-width:64ch}
+button{font:700 17px/1.2 Mulish,"Avenir Next",sans-serif;color:var(--dusk);background:var(--pale);border:0;border-radius:26px;min-height:48px;padding:10px 20px;cursor:pointer}
+button:disabled{background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--rule);cursor:default}
+button.line{background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--pale)}
+:focus-visible{outline:3px solid var(--extra);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-content:space-between}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:12px 36px;align-items:center}
+.stage{position:relative;width:100%;max-width:min(600px,max(420px,100vh - 260px));margin:auto}
+.wing{position:relative}
+.stage svg{display:block;width:100%;overflow:visible}
+.bud{position:absolute;width:44px;height:44px;min-height:0;margin:-22px 0 0 -22px;padding:0;border-radius:50%;background:var(--dusk);color:var(--pale);border:2px dashed var(--pale);font-size:19px}
+.bud:hover{background:var(--pale);color:var(--dusk)}
+.aside{position:absolute;left:0;top:50%;transform:translateY(-50%);width:41%;font-size:17px}
+.aside p{margin:0 0 12px}
+.aside .k{display:flex;gap:10px;align-items:center}
+.aside .k svg{flex:none;width:30px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.card{display:block;border-radius:16px;padding:8px 4px 10px;background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--rule);overflow-wrap:anywhere}
+.card:hover{box-shadow:inset 0 0 0 2px var(--pale)}
+.card[aria-pressed=true]{background:#3c3f7e;box-shadow:inset 0 0 0 4px var(--pale)}
+.card svg{display:block;width:100%}
+.card small{display:block;font-size:14px;font-weight:700;color:var(--hind);margin-top:3px}
+.go{width:100%;font-size:19px;min-height:58px;border-radius:29px}
+.verdict{font-size:36px;margin-bottom:8px}
+#say{min-height:5.2em}
+#say p:last-child{margin-bottom:0}
+details{margin-top:22px}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-top:1px solid var(--rule);text-align:right}
+th:first-child{text-align:left}
+section{border-top:1px solid var(--rule);margin-top:28px;padding-top:24px;columns:2 340px;column-gap:56px}
+section>div{break-inside:avoid;margin-bottom:18px}
+a{color:var(--wing)}
+.end{max-width:640px;margin:32px auto}
+.end li{margin:6px 0}
 [hidden]{display:none!important}
-@media(max-width:700px){
- body{font-size:17px}main{padding:16px 10px 40px}
- .grid{grid-template-columns:repeat(5,minmax(0,1fr))}.grid>*{padding:4px 2px}
- .corner{display:none}.lab{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.val:not(.lab){border-top:0}
- .grid button{padding:8px 2px;width:100%;font-size:15px}.asks button{flex:1 1 44%}.name{font-size:14px}.tag{font-size:13px}
+@media(max-width:1080px){.game{grid-template-columns:minmax(0,1fr)}.panel{max-width:560px;width:100%;margin:auto}#say{min-height:0}}
+@media(max-width:600px){
+ main{padding:12px 16px 40px}body{font-size:16px}
+ .stage{max-width:330px}.tools{position:absolute;left:-8px;bottom:-4px;width:112px;margin:0;gap:6px;justify-content:flex-start}.aside{font-size:14px;line-height:1.3}.aside p{margin-bottom:8px}.aside .k svg{width:22px}
+ .cards{gap:8px}.card{padding:4px 2px 8px;border-radius:12px}.card small{font-size:12px}
+ .tools button{font-size:14px;padding:6px 12px;border-radius:14px;min-height:44px;background:var(--dusk)}p{margin-bottom:6px}.cards{margin:8px 0 10px}.go{position:sticky;bottom:10px;z-index:2}.go:disabled{background:var(--dusk)}.verdict{font-size:30px}th,td{padding:7px 5px;font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){.petal{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Name That Neuron</h1>
-<p>One brain cell from the right side of a fly. Four suspects from the left side. <strong>One of them is its twin.</strong> Each petal is a cell it is wired to: match the flowers, using as few clues as you can.</p>
-<div id="play">
- <div class="bar"><strong id="where"></strong><span id="worth"></span><button class="quiet" id="names" aria-pressed="false">Show real cell names</button></div>
- <div class="asks" id="asks" role="group" aria-label="Ask for a clue"></div>
- <div id="say" aria-live="polite"></div>
- <button id="next" hidden></button>
- <div class="grid" id="grid"></div>
+<header><h1>Find its other half</h1><p id="where"></p></header>
+<p id="intro">The right half is a mystery brain cell. Each feather is a type of cell it is wired to; longer means more connections. Which left half is its twin?</p>
+<div class="game" id="play">
+ <div>
+  <div class="stage" id="stage"><div class="wing"><svg id="moth" viewBox="-330 -330 660 660" role="img"></svg><div class="aside" id="aside"></div><div id="buds"></div></div>
+  <div class="tools"><button class="line" id="fold" hidden></button><button class="line" id="size"></button></div></div>
+ </div>
+ <div class="panel">
+  <div id="say" aria-live="polite"></div>
+  <div class="cards" id="cards" role="group" aria-label="The four left halves"></div>
+  <button class="go" id="go"></button>
+ </div>
 </div>
 <div class="end" id="end" hidden tabindex="-1"></div>
+<details id="nums"><summary>Show the numbers</summary>
+ <button class="line" id="names" aria-pressed="false">Show real cell names</button>
+ <div class="scroll" id="table"></div>
+ <p>Shares are of all counted connections in that direction. A left half is a whole cell type, so its numbers are the average of its left-side cells. The mystery is a single cell. Each feather is drawn to its own scale: the biggest share among the five sets its full length.</p>
+</details>
 <section>
- <h2>How to read a flower</h2>
- <p>A solid petal is a cell type it sends signals to. A hollow petal is one it hears from. The petal is longest on whichever of the five flowers has the biggest share, and the exact shares are listed below it. A suspect is a whole cell type, so its numbers are the average of its left-side cells; the mystery cell is a single cell. Partners get nicknames, new ones each round, so nobody wins by knowing the names.</p>
- <h2>Who you are playing against</h2>
- <p id="computer"></p>
- <h2>What "right" means</h2>
- <p>Right means you agree with the name the scientists published. Those names may have been given partly by looking at wiring, so this is not an independent test. Where the computer disagrees, either one could be mistaken.</p>
+ <div><h2>Reading the wings</h2>
+ <p>Green upper feathers are cell types it talks to. Orange lower feathers are cell types that talk to it. A small ring means no connection there. The body is its size, once you measure it.</p>
+ <p>No pair matches perfectly, not even real twins. Look for the closest.</p></div>
+ <div><h2>Who you are playing against</h2>
+ <p id="computer"></p></div>
+ <div><h2>What "twin" means</h2>
+ <p>Both halves carry the same published cell-type name. Those names may have been given partly by looking at wiring, so this is not an independent test. Where the computer disagrees, either one could be mistaken.</p></div>
+ <div><h2>How the cells were chosen</h2>
  <p id="picked"></p>
- <p>Wiring: MaleCNS v1.0 (CC BY 4.0), <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>. Matching method: <a href="https://github.com/moiz-lakkadkutta/flyconn">flyconn</a>.</p>
+ <p>Wiring: MaleCNS v1.0 (CC BY 4.0), <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>. Matching method: <a href="https://github.com/moiz-lakkadkutta/flyconn">flyconn</a>.</p></div>
 </section>
 </main>
 <script>
 const D=/*DATA*/;
-const $=id=>document.getElementById(id),GAME=5,STEP=10;
-const COL=['#ff7a6b','#ffd23f','#7cc6fe','#ff9ed2','#ffa447','#a5e65a','#c9a7ff','#5fe0c5'];
+const $=id=>document.getElementById(id),GAME=5,STEP=10,LET='ABCD';
 const NICK='Otto Ines Bruno Mabel Kofi Yuki Pip Zara Hugo Nell Ravi Lola Finn Suki Abel Cleo Dara Emil Fern Gus Hana Igor Juno Kit'.split(' ');
-const ASK={out:'Who does it talk to?',in:'Who talks to it?',rare:'Any unusual contacts?',size:'How big is it?'};
-const LET='ABCD',pct=v=>v==0?'0%':v<.01?'under 1%':Math.round(v*100)+'%',num=v=>v.toLocaleString('en');
+const pct=v=>v==0?'0%':v<.01?'under 1%':Math.round(v*100)+'%',num=v=>v.toLocaleString('en');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let real=false,deck=[],game=[],gameNo=0,R,open,pick,nick;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let real=false,deck=[],hand=[],game=[],R,F,open,sized,sel,pick,folded,nick,anim=0;
 
 function deal(){ // every game mixes computer hits and misses; no repeats until all are used
  if(deck.length<GAME){const h=shuffle(D.rounds.filter(r=>r.label==r.computer)),m=shuffle(D.rounds.filter(r=>r.label!=r.computer));
   deck=[];while(h.length||m.length){const k=[];for(let i=0;i<GAME;i++){const a=(i+deck.length/GAME)%2?m:h,b=a==h?m:h;const r=a.pop()||b.pop();r&&k.push(r)}deck.push(...shuffle(k))}}
  return deck.splice(0,GAME)}
-let hand=[];
-function newGame(){hand=deal();game=[];gameNo++;$('end').hidden=true;$('play').hidden=false;round()}
-function round(){R=hand[game.length];pick=null;nick={};const o=Math.floor(Math.random()*NICK.length);
+
+/* Drawing. Width is the same for every feather, so only length carries the number. */
+const R0=26,LEN=285,DUSK='#2a2c60',VEIN='#7a2448',PALE='#f1f5e6';
+const angle=i=>18+i*144/(F.length-1),col=c=>c.way=='out'?'#bce8c6':'#f6b884';
+const val=(c,i)=>i<0?c.x:c.s[i],len=(c,i)=>{const v=val(c,i);return v?Math.max(9,LEN*v/Math.max(c.x,...c.s)):0};
+// Width depends only on distance from the body, so a short feather is a long one cut off.
+const wide=t=>4+25*(1-Math.exp(-t/75));
+function blade(L){const e=Math.min(26,L*.5),k=L-e,w=wide(k),n=Math.max(1,Math.ceil(k/14)),l=[],r=[];
+ for(let i=0;i<=n;i++){const t=k*i/n;l.push(`${-wide(t).toFixed(1)} ${(-R0-t).toFixed(1)}`);r.unshift(`${wide(t).toFixed(1)} ${(-R0-t).toFixed(1)}`)}
+ return `M${l.join('L')}A${w.toFixed(1)} ${e.toFixed(1)} 0 0 1 ${r.join('L')}Z`}
+const turn=(a,s)=>`<g transform="rotate(${a})">${s}</g>`;
+const none=c=>`<circle cy="${-R0-9}" r="4.5" fill="none" stroke="${col(c)}" stroke-width="2.5"/>`;
+function solid(c,L){return `<path d="${blade(L)}" fill="${col(c)}" stroke="${DUSK}" stroke-width="2.5"/>`+
+ (L>40?`<path d="M0 ${-R0-6}V${-R0-L+(L>70?34:14)}" stroke="${VEIN}" stroke-width="2.5"/>`:'')+(L>70?`<circle cy="${-R0-L+34}" r="12" fill="${VEIN}"/><circle cy="${-R0-L+34}" r="5" fill="${PALE}"/>`:'')}
+function half(i,side){return F.map((c,j)=>open.has(j)?turn(angle(j)*side,len(c,i)?solid(c,len(c,i)):none(c)):'').join('')}
+function overlap(i){return F.map((c,j)=>{if(!open.has(j))return '';const a=len(c,-1),b=len(c,i),m=Math.min(a,b);
+ return turn(angle(j),(a>b?`<path d="${blade(a)}" fill="${DUSK}" stroke="${col(c)}" stroke-width="3" stroke-dasharray="7 6"/>`:b>a?`<path d="${blade(b)}" fill="url(#stripe)" stroke="#ff7fb0" stroke-width="3"/>`:'')+(m?solid(c,m):a||b?'':none(c)))}).join('')}
+function body(i,side){const s=[R.size.x,...R.size.s],b=sized?125*Math.sqrt(s[i+1]/Math.max(...s)):62;return `<path d="M0 ${-b}A16 ${b} 0 0 ${side>0?1:0} 0 ${b}Z" fill="${PALE}" stroke="${PALE}"/>`}
+const STRIPE='<defs><pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#7d3f70"/><rect width="4.5" height="9" fill="#ff7fb0"/></pattern></defs>';
+const SWATCH={agree:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="#bce8c6"/>',less:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="none" stroke="#bce8c6" stroke-width="2.5" stroke-dasharray="5 4"/>',more:'<path d="M3 15a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H11a8 8 0 0 1-8-8z" fill="url(#stripe)" stroke="#ff7fb0" stroke-width="2.5"/>'};
+const key=(k,t)=>`<p class="k"><svg viewBox="0 0 38 30" aria-hidden="true">${SWATCH[k]}</svg><span>${t}</span></p>`;
+
+function stage(k){ // k: 1 = lying open on the left, -1 = folded onto the mystery; undefined = settled
+ const m=$('moth');let s=STRIPE;
+ if(sel==null)s+=half(-1,1)+`<path d="M-24 -250A260 260 0 0 0 -24 250Z" fill="none" stroke="#6a6ea8" stroke-width="3" stroke-dasharray="10 10"/>`;
+ else if(k!=null)s+=half(-1,1)+`<g transform="scale(${k} 1)" opacity="${k<0?.75:1}">${half(sel,-1)}</g>`;
+ else s+=folded?overlap(sel):half(-1,1)+half(sel,-1);
+ s+=body(-1,1)+(sel==null?'':body(sel,-1));m.innerHTML=s;
+ m.setAttribute('aria-label',sel==null?'The mystery right half. No left half chosen yet.':`Left half ${LET[sel]} ${folded?'folded onto':'opened beside'} the mystery right half. `+F.filter((c,j)=>open.has(j)).map(c=>`${way(c)} ${cname(c)}: mystery ${pct(c.x)}, ${LET[sel]} ${pct(c.s[sel])}`).join('; '));
+ $('aside').className='aside'+(sel==null?' hint':'');$('aside').hidden=!(sel==null||folded&&k==null);
+ $('aside').innerHTML=sel==null?'<p>Tap a left half to fold it over</p>':key('agree','They agree')+key('less',LET[sel]+' has less')+key('more',LET[sel]+' has more');
+ $('fold').hidden=sel==null;$('fold').textContent=folded?'Unfold':'Fold it over'}
+function fold(to){cancelAnimationFrame(anim);folded=to;if(still.matches)return stage();
+ const t0=performance.now(),a=to?1:-1;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/480)),e=p<.5?2*p*p:1-2*(1-p)*(1-p);if(p<1){stage(a*(1-2*e));anim=requestAnimationFrame(f)}else stage()})(t0)}
+
+const way=c=>c.way=='out'?'Talks to':'Hears from',cname=c=>real||pick!=null?c.partner:nick[c.partner];
+const used=()=>open.size+(sized?1:0),worth=()=>100-STEP*(used()-1);
+for(let i=0;i<4;i++){const b=document.createElement('button');b.className='card';b.onclick=()=>{sel=i;draw(false);fold(true)};$('cards').append(b)}
+function draw(all=true){const done=pick!=null;
+ $('where').textContent=`Cell ${game.length+(done?0:1)} of ${GAME}`+(done?'':`, worth ${worth()} points now`);
+ [...$('cards').children].forEach((b,i)=>{const tag=done?[i==R.label&&'Published twin',i==R.computer&&"Computer's pick",i==pick&&'Your pick'].filter(Boolean):[];
+  b.setAttribute('aria-pressed',i==sel);
+  b.innerHTML=`<svg viewBox="-325 -325 345 650" aria-hidden="true">${half(i,-1)}${body(i,-1)}</svg>${done||real?R.lineup[i]:LET[i]}${tag.map(t=>`<small>${t}</small>`).join('')}`;
+  b.setAttribute('aria-label',`Left half ${LET[i]}${done||real?', '+R.lineup[i]:''}${tag.length?', '+tag.join(', '):''}`)});
+ $('go').disabled=!done&&sel==null;
+ $('go').textContent=done?(game.length<GAME?'Next cell':'See the result'):sel==null?'Pick a left half first':`Join ${LET[sel]} to the mystery`;
+ $('size').hidden=done||sized;$('size').textContent=`Measure bodies, costs ${STEP}`;
+ const u=$('buds');u.innerHTML='';F.forEach((c,j)=>{if(open.has(j))return;const a=angle(j)*Math.PI/180,b=document.createElement('button');b.className='bud';b.textContent='?';
+  b.style.left=(330+272*Math.sin(a))/6.6+'%';b.style.top=(330-272*Math.cos(a))/6.6+'%';b.setAttribute('aria-label',`Grow feather ${j+1} of ${F.length}, ${c.way=='out'?'a cell type it talks to':'a cell type that talks to it'}, costs ${STEP} points`);b.onclick=()=>grow(j);u.append(b)});
+ table();if(all)stage()}
+function table(){const cs=F.filter((c,j)=>open.has(j)),row=(h,f)=>`<tr><th scope="row">${h}</th>${[-1,0,1,2,3].map(i=>`<td>${f(i)}</td>`).join('')}</tr>`,done=pick!=null;
+ $('table').innerHTML=`<table><thead><tr><th scope="col">Feather, from the top</th><th scope="col">Mystery</th>${R.lineup.map((n,i)=>`<th scope="col">${done||real?n:LET[i]}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>row(way(c)+' '+cname(c),i=>pct(val(c,i)))).join('')}${sized?row('Size (connections)',i=>num(i<0?R.size.x:R.size.s[i])):''}</tbody></table>`}
+function grow(j){const c=F[j];open.add(j);draw();
+ $('say').innerHTML=`<p>${c.way=='out'?`The mystery cell sends ${pct(c.x)} of its signals to`:`${pct(c.x)} of what the mystery cell hears comes from`} ${cname(c)}${real?'':', a nickname for one cell type'}.${c.kind=='rare'?' Few cell types have this partner.':''}</p>`;
+ const n=F.filter((c,i)=>i<j&&!open.has(i)).length,b=$('buds').children;(b[Math.min(n,b.length-1)]||$('cards').firstChild).focus()}
+$('size').onclick=()=>{sized=true;draw();$('say').innerHTML=`<p>The mystery cell has ${num(R.size.x)} counted connections. A longer body means more. The computer never looks at size.</p>`;($('buds').firstChild||$('cards').firstChild).focus()};
+$('fold').onclick=()=>fold(!folded);
+function newGame(){hand=deal();game=[];$('end').hidden=true;for(const i of['play','intro','nums'])$(i).hidden=false;round()}
+function round(){cancelAnimationFrame(anim);R=hand[game.length];pick=sel=null;folded=sized=false;nick={};const o=Math.floor(Math.random()*NICK.length);
  R.clues.forEach(c=>{nick[c.partner]??=NICK[(o+Object.keys(nick).length)%NICK.length]});
- open=[];$('next').hidden=true;ask('out');$('say').innerHTML='<p>First clue is free. Ask for more, or name the twin now.</p>'}
-const left=k=>k=='size'?(open.includes('size')?[]:['size']):R.clues.filter(c=>c.kind==k&&!open.includes(c));
-const worth=()=>100-STEP*(open.length-1);
-const cname=c=>real||pick!=null?c.partner:nick[c.partner];
-function ask(k){const c=left(k)[0];if(!c)return;open.push(c);draw();
- if(open.length>1)$('say').innerHTML='<p>'+(c=='size'?`It has ${num(R.size.x)} counted connections. The computer never looks at size.`:
-  c.way=='out'?`It sends ${pct(c.x)} of its signals to <b>${cname(c)}</b>.`:`${pct(c.x)} of what it hears comes from <b>${cname(c)}</b>.`)+
-  (c.kind=='rare'?' Few cell types have this partner.':'')+'</p>'}
-const val=(c,i)=>c=='size'?(i<0?R.size.x:R.size.s[i]):i<0?c.x:c.s[i];
-function flower(i){let s='',n=0;const mx=Math.max(R.size.x,...R.size.s);
- const cr=open.includes('size')?7+19*Math.sqrt(val('size',i)/mx):14;
- open.forEach((c,j)=>{if(c=='size')return;const v=val(c,i),m=Math.max(c.x,...c.s),L=v?16+72*v/m:0,a=[0,180,90,270,45,225,135,315][n],w=Math.min(18,6+L*.18),last=j==open.length-1&&pick==null;
-  if(L)s+=`<g transform="rotate(${a} 100 100)"><g class="${last?'':'old'}"><path class="petal" d="M100 88C${100-w*1.5} ${88-L*.35} ${100-w} ${88-L} 100 ${88-L}S${100+w*1.5} ${88-L*.35} 100 88Z" fill="${COL[n]}" ${c.way=='in'?`fill-opacity=".12" stroke="${COL[n]}" stroke-width="4"`:''}/></g></g>`;n++});
- return `<svg viewBox="-3 -3 206 206" aria-hidden="true">${s}<circle cx="100" cy="100" r="${cr}" fill="#f3f7ea"/>${i<0?'<text x="100" y="106" text-anchor="middle" font-size="18" font-weight="700" fill="#123629">?</text>':''}</svg>`}
-function draw(){const done=pick!=null,show=real||done;
- $('where').textContent=`Cell ${Math.min(game.length+(done?0:1),GAME)} of ${GAME}`;
- $('worth').textContent=done?'':`Worth ${worth()} points if you name it now`;
- $('asks').innerHTML='';$('asks').hidden=done;for(const k in ASK){const b=document.createElement('button'),n=left(k).length;b.textContent=ASK[k];b.disabled=done||!n;b.dataset.k=k;b.title=n?`${n} left, costs ${STEP} points`:'No more of these';b.onclick=()=>{ask(k);($('asks').querySelector(`[data-k=${k}]:not(:disabled)`)||$('asks').querySelector('button:not(:disabled)')||$('grid').querySelector('button')).focus()};$('asks').append(b)}
- let h=`<div class="corner"></div><div class="flower mystery">${flower(-1)}<span class="who">Mystery cell</span></div>`;
- for(let i=0;i<4;i++){const t=done?[i==R.label&&'Published twin',i==R.computer&&"Computer's pick",i==pick&&'Your pick'].filter(Boolean):[];
-  h+=`<div class="flower">${flower(i)}${done?`<span class="who name">${R.lineup[i]}</span>`+t.map(x=>`<span class="tag">${x}</span>`).join(''):`<button data-i="${i}">It's ${LET[i]}</button>${real?`<span class="name">${R.lineup[i]}</span>`:''}`}</div>`}
- let n=0;open.forEach(c=>{const sz=c=='size',co=sz?'#f3f7ea':COL[n++];
-  h+=`<div class="lab val"><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="${co}" ${!sz&&c.way=='in'?`fill-opacity=".12" stroke="${co}" stroke-width="3"`:''}/></svg><span>${sz?'Size (connections)':(c.way=='out'?'Talks to ':'Hears from ')+`<strong class="name">${cname(c)}</strong>`}</span></div>`;
-  for(let i=-1;i<4;i++)h+=`<div class="val${i<0?' mystery':''}"><span>${sz?num(val(c,i)):pct(val(c,i))}</span></div>`});
- $('grid').innerHTML=h;$('grid').querySelectorAll('button').forEach(b=>b.onclick=()=>name(+b.dataset.i))}
+ F=[...R.clues.filter(c=>c.way=='out'),...R.clues.filter(c=>c.way=='in')];open=new Set([F.indexOf(R.clues[0])]);draw();
+ $('say').innerHTML=`<p>Look for the closest fit. Tap a ? to grow that feather on every wing. It costs ${STEP} points.</p>`}
 // The clue that separates the published twin from another suspect most clearly.
 function telling(o){let b=null,g=0;for(const c of R.clues){const d=Math.abs(c.x-c.s[o])-Math.abs(c.x-c.s[R.label]);if(d>g){g=d;b=c}}return b}
-function name(i){const used=open.length,pts=i==R.label?worth():0,cr=R.computer==R.label;pick=i;
- game.push({t:R.lineup[R.label],you:i==R.label,pc:cr,pts,used});
- open=[...open,...R.clues.filter(c=>!open.includes(c)),...(open.includes('size')?[]:['size'])];draw();
- const T=R.lineup[R.label],o=i!=R.label?i:cr?R.lineup.findIndex((_,j)=>j!=R.label):R.computer,c=telling(o);
- let s=`<p class="score">${i==R.label?`Yes. ${pts} points`:`No, 0 points`}</p><p>`;
- s+=i==R.label?(used>1?`100, minus ${STEP*(used-1)} for ${used-1} extra clue${used>2?'s':''}. `:'You needed only the free clue. '):`The published twin is <b>${T}</b>. `;
- s+=cr?'The computer got this one too.':i==R.label?`<b>You beat the computer.</b> It chose ${R.lineup[R.computer]}; out of ${num(D.types)} types it ranked the published twin number ${R.rank}.`:i==R.computer?'The computer made the same mistake as you.':`The computer missed it too, choosing ${R.lineup[R.computer]}.`;
- s+='</p>';
- s+=c?`<p>Best clue against ${R.lineup[o]}: ${c.way=='out'?'talking to':'hearing from'} ${c.partner}. Mystery cell ${pct(c.x)}, ${T} ${pct(c.s[R.label])}, ${R.lineup[o]} ${pct(c.s[o])}.</p>`:`<p>None of these partner clues favours ${T} over ${R.lineup[o]}. That makes it a real puzzle, not your mistake.</p>`;
- $('say').innerHTML=s;$('next').hidden=false;$('next').textContent=game.length<GAME?'Next cell':'See the result';$('next').focus()}
-$('next').onclick=()=>game.length<GAME?round():finish();
-function finish(){const y=game.filter(g=>g.you).length,p=game.filter(g=>g.pc).length,e=$('end');$('play').hidden=true;e.hidden=false;
- e.innerHTML=`<p class="score">${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}: ${y} to ${p}</p><p>${game.reduce((a,g)=>a+g.pts,0)} of ${GAME*100} points.</p><ul>${game.map(g=>`<li><strong>${g.t}</strong>: you ${g.you?`right with ${g.used} clue${g.used>1?'s':''}`:'wrong'}, computer ${g.pc?'right':'wrong'}</li>`).join('')}</ul><p>${deck.length?`${deck.length} cells you have not seen yet.`:`That was all ${D.rounds.length} cells. Another game reshuffles them.`}</p>`;
- const b=document.createElement('button');b.textContent='Play five more';b.onclick=()=>{newGame();$('asks').querySelector('button:not(:disabled)').focus()};e.append(b);e.focus()}
+function join(){const i=sel,n=used(),ok=i==R.label,pts=ok?worth():0,cr=R.computer==R.label,T=R.lineup[R.label];pick=i;
+ game.push({t:T,you:ok,pc:cr,pts,n});open=new Set(F.keys());sized=true;sel=R.label;draw(false);fold(false);
+ const o=!ok?i:cr?R.lineup.findIndex((_,j)=>j!=R.label):R.computer,c=telling(o);
+ let s=`<p class="verdict">${ok?'That is its other half':'Not the twin'}</p><p>`;
+ s+=ok?`<strong>${pts} points.</strong> `+(n>1?`100, minus ${STEP*(n-1)} for ${n-1} extra clue${n>2?'s':''}. `:'You needed only the free feather. '):`No points. The published twin is ${T}, shown on the moth. `;
+ s+=cr?'The computer got this one too.':ok?`<strong>You beat the computer.</strong> It chose ${R.lineup[R.computer]}; out of ${num(D.types)} types it ranked the twin number ${R.rank}.`:i==R.computer?'The computer made the same mistake.':`The computer missed it too, choosing ${R.lineup[R.computer]}.`;
+ s+='</p>'+(c?`<p>Best clue against ${R.lineup[o]}: ${c.way=='out'?'talking to':'hearing from'} ${c.partner}. Mystery ${pct(c.x)}, ${T} ${pct(c.s[R.label])}, ${R.lineup[o]} ${pct(c.s[o])}.</p>`:`<p>No feather favours ${T} over ${R.lineup[o]}. That makes it a real puzzle, not your mistake.</p>`);
+ $('say').innerHTML=s;$('go').focus({preventScroll:true});$('say').scrollIntoView({block:'nearest'})}
+$('go').onclick=()=>{if(pick==null)return join();if(game.length<GAME){round();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})}else finish()};
+function finish(){const y=game.filter(g=>g.you).length,p=game.filter(g=>g.pc).length,e=$('end');for(const i of['play','intro','nums'])$(i).hidden=true;e.hidden=false;$('where').textContent='';
+ e.innerHTML=`<p class="verdict">${y>p?'You beat the computer':y<p?'The computer wins':'A draw'}</p><p><strong>${y} to ${p}.</strong> ${game.reduce((a,g)=>a+g.pts,0)} of ${GAME*100} points.</p><ul>${game.map(g=>`<li><strong>${g.t}</strong>: you ${g.you?`right with ${g.n} clue${g.n>1?'s':''}`:'wrong'}, computer ${g.pc?'right':'wrong'}</li>`).join('')}</ul><p>${deck.length?`${deck.length} cells you have not seen yet.`:`That was all ${D.rounds.length} cells. Another game reshuffles them.`}</p>`;
+ const b=document.createElement('button');b.textContent='Play five more';b.onclick=()=>{newGame();scrollTo(0,0);$('cards').firstChild.focus({preventScroll:true})};e.append(b);e.focus()}
 $('names').onclick=()=>{real=!real;$('names').setAttribute('aria-pressed',real);$('names').textContent=real?'Hide real cell names':'Show real cell names';draw()};
 const miss=D.rounds.filter(r=>r.label!=r.computer).length;
 $('computer').textContent=`A program that compares all of a cell's partners at once and picks the closest of ${num(D.types)} left-side cell types. It agrees with the published name for ${(100*D.agree/D.tested).toFixed(1)}% of the ${num(D.tested)} right-side cells tested (those with at least ${D.min_synapses} counted connections). Connections of fewer than 5 synapses are ignored.`;
 const K=D.counts;
-$('picked').textContent=`The ${D.rounds.length} cells were drawn at random, then filtered to make a good game. In ${miss} of them the computer disagrees with the published name, so it does much worse here than overall. We kept a disagreement only if some clue points to the published name, and in ${K.fair} of the ${miss} the partner clues point there taken together. Of the ${K.easy+K.hard} it gets right, all but ${K.easy} need more than the free clue. The other suspects are the computer's closest alternatives.`;
+$('picked').textContent=`The ${D.rounds.length} cells were drawn at random, then filtered to make a good game. In ${miss} of them the computer disagrees with the published name, so it does much worse here than overall. We kept a disagreement only if some clue points to the published name, and in ${K.fair} of the ${miss} the partner clues point there taken together. Of the ${K.easy+K.hard} it gets right, all but ${K.easy} need more than the free feather. The other suspects are the computer's closest alternatives.`;
 newGame();
 </script>
 </body>

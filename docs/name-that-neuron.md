@@ -2,10 +2,11 @@
 
 **Hook.** One brain cell from the right side of a fly. Four suspects from the left side. One is its twin.
 
-**What the player does.** Each cell is drawn as a flower: one petal per partner, longer petal = larger
-share of its connections. The player asks questions (who does it talk to, who talks to it, any
-unusual contacts, how big is it). Every answer grows the same petal on all five flowers. Naming the
-twin scores 100, minus 10 per clue after the first, and 0 if wrong. Five cells a game.
+**What the player does.** The mystery cell is the right half of a moth: one feather per partner type,
+longer = larger share. The player taps one of four left halves; it folds over the mystery so agreement,
+shortfall and excess show directly. Each "?" grows one more feather on every wing. Joining the twin
+scores 100, minus 10 per clue after the first, and 0 if wrong. Five cells a game. Numbers and real
+names are behind "Show the numbers".
 
 **Opponent.** flyconn's partner-profile classifier (ADR-0010), run right side against left side inside
 MaleCNS. It sees every partner and picks from every left-side type, but never looks at size.
@@ -47,3 +48,9 @@ not evidence about real people. Canvas: https://claude.ai/artifact/AHd6Y1MHqVhsa
 Raised repeatedly: candidate thumbnails too small; short petals hide behind the centre; nothing says
 what a petal is; judging mirrored lengths is hard. On the light table both misses per player were
 the same two cells (IN08A047, IN07B006), picked with the overlay in view.
+
+**Built (owner's pick): the folding moth**, directions 1 and 2 combined. Feathers have the same width
+profile whatever their length, because on the light table wider long petals exaggerated big shares: for
+IN07B006 at five clues the twin's mismatch is 2.75 against 3.22 for the player's pick by length, but
+3.15 against 3.19 by area. IN08A047 is a real near-tie at five clues (2.40 against 2.41) and stays hard.
+(Mismatch: summed length differences, each feather scaled to the biggest of the five.)

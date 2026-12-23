@@ -14,7 +14,9 @@ Read `PLAN.md` for scope. Newest entry first.
   (self-contained, no FlyWire data). Design: `docs/name-that-neuron.md`.
 - On the 59,185 right-side cells with >= 300 counted synapses the classifier agrees with the
   published type for 96.4 %. Labels may be partly based on wiring, so this can be inflated.
-- Waiting at Gate A: the owner plays it. Then the ambiguous-match table, review, and Gate B.
+- UI rebuilt as a folding moth (owner's pick after a design canvas and a simulated-player test; see the
+  design page). Fonts Marcellus and Mulish are embedded (`fonts.css`, SIL OFL 1.1).
+- Next: hub playtest and the owner's Gate A answer. Then the ambiguous-match table, review, and Gate B.
 
 ## 2026-12-22: stores rebuilt with flyconn 0.5.1 (branch `m1-rebuild-0.5`)
 

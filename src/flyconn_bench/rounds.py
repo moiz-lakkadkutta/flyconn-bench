@@ -176,6 +176,8 @@ def write_game(rounds: dict[str, Any], folder: Path) -> Path:
     blob = json.dumps(rounds, separators=(",", ":"))
     (folder / "data" / "rounds.json").write_text(json.dumps(rounds, indent=1) + "\n")
     page = (folder / "template.html").read_text()
+    fonts = folder / "fonts.css"
+    page = page.replace("/*FONTS*/", fonts.read_text() if fonts.exists() else "")
     out = folder / "index.html"
     out.write_text(page.replace("/*DATA*/", blob.replace("</", "<\\/")))
     return out
