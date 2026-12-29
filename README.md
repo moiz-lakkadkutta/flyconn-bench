@@ -102,5 +102,6 @@ FLYCONN_CACHE=/path/to/cache uv run flyconn-bench swaps  # cell types whose left
 ```
 
 The first run matches every typed neuron across the two sides (minutes) and saves the result under
-`exports/`; later runs take seconds. The swaps are suspicions from wiring, not corrections: read
+`exports/`; later runs take seconds. The swaps are suspicions from wiring, not corrections, and
+MaleCNS v1.0.1 confirms none of them: read
 [`docs/name-that-neuron-next.md`](docs/name-that-neuron-next.md) before using them.

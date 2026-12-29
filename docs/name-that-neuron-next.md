@@ -1,6 +1,11 @@
 # Name That Neuron: what next?
 
-> Removed on 2026-12-23: the "Mixed-up twins" page (`next.html`). The game is now Catch the fakes ([design](name-that-neuron-rush.md)). Kept as a record; the list of suspected swaps below is still current.
+> Removed on 2026-12-23: the "Mixed-up twins" page (`next.html`). The game is now Catch the fakes ([design](name-that-neuron-rush.md)). Kept as a record; the list of suspected swaps below is for MaleCNS v1.0.
+
+> **Checked against MaleCNS v1.0.1 on 2026-12-29: no swap confirmed.** None of the seven pairs had its names exchanged
+> in the newer release, and neither did any of the 3,621 other pairs. That gives the suspicions no support, but does not
+> prove the published names right. SMP555 and SMP556 are no longer two types: v1.0.1 calls all four cells SMP555, so
+> that pair is closed. The v1.0.1 file was made before this list was public, so its authors were not reacting to it.
 
 2026-12-23. The owner played it and said it was boring, and asked for "more usefull or fun or both".
 
@@ -56,7 +61,7 @@ SMP555/SMP556 and SMP538/SMP599. The last is fragile: it rests on a few branches
 other four are "cannot tell", including CB1287/MBON34, which has the largest wiring signal. No pair is backed as published.
 The verdicts are in the `shape` column. They are not proof: the same rule called a swap in 2 of 49 hard controls assumed
 to be named correctly, shape and wiring are linked (cells that branch in the same place meet the same partners), and
-"cannot tell" does not clear a pair. Best two to show an expert first: SMP002/SMP004 and SMP555/SMP556.
+"cannot tell" does not clear a pair. Best one to show an expert first: SMP002/SMP004 (SMP555/SMP556 was merged in v1.0.1).
 
 **What it cannot say.** The seven were found by wiring only. Neither check can tell which side is wrong, or rule
 out that the two sides of this fly truly differ. The names may rest on something wiring does not show.
@@ -91,5 +96,5 @@ random, not that people can do it. The two-minute length is an estimate.
 **Would I play a second time? Once, yes; a third time, no.** Finding the odd pairs is easy. Deciding whether to keep
 the swap is the good part, and "nobody planted this one" gives it weight. But the second game uses up the real cases.
 
-**If it goes on:** an expert should look at SMP002/SMP004 and SMP555/SMP556. Whether to report them to the map's
+**If it goes on:** an expert should look at SMP002/SMP004 (SMP555/SMP556 was merged in v1.0.1). Whether to report them to the map's
 authors is the owner's decision. That is worth more than more levels.
