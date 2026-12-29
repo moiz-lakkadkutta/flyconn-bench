@@ -18,7 +18,8 @@ with the blur, the second time on the final build. Those
 were still pictures with no clock, judged by an AI.
 
 **Golden butterflies.** 4 suspected swaps and 8 pairs that only look odd, unmarked. After the run the page shows both ways
-round and asks which belongs. It never says right or wrong. Answers are stored on the device only, so **today they are
+round and asks which belongs. It never says right or wrong. (2026-12-29: MaleCNS v1.0.1 confirms none of the seven
+suspected swaps and merges SMP555 with SMP556; see [the list](name-that-neuron-next.md).) Answers are stored on the device only, so **today they are
 useful to nobody**. They could be if many people's blind answers were collected, which needs consent and the owner's
 decision. Changed from the brief: the question waits until the run is over, because a calm question kills a rush.
 
